@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VILLA AURELIA — Esperienza Immersiva</title>
-<meta name="description" content="VILLA AURELIA — Architettura sospesa sul Mediterraneo. Esperienza immersiva: 8 ambienti, scheda architettonica e simulazione di visita privata.">
+<meta name="description" content="VILLA AURELIA — Architettura sospesa sul Mediterraneo. Esperienza immersiva: 8 ambienti, scheda architettonica e contatti diretti su WhatsApp per la visita privata.">
 <meta name="theme-color" content="#0C0B0A">
 <meta property="og:title" content="VILLA AURELIA — Esperienza Immersiva">
 <meta property="og:description" content="Architettura sospesa sul Mediterraneo.">
@@ -46,7 +46,7 @@
 
   .slide{position:absolute;inset:0;opacity:0;will-change:opacity;}
   .slide.on{will-change:opacity,transform;}
-  .slide-media{position:absolute;inset:0;transform-origin:center center;will-change:transform;}
+  .slide-media{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform;backface-visibility:hidden;}
   .slide-media img{
     width:100%;height:100%;object-fit:cover;object-position:center;
   }
@@ -205,7 +205,7 @@
   .track i.on{background:var(--bronze);}
   .fpanel{display:none;}
   .fpanel.on{display:block;animation:fadeUp .4s ease both;}
-  .fpanel .q{font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(244,239,234,.5);margin-bottom:1.1rem;}
+  .fpanel .q{font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(244,239,234,.68);margin-bottom:1.1rem;}
   .opts{display:grid;gap:.55rem;}
   .opt{
     display:block;width:100%;text-align:left;padding:1rem 1.15rem;border:1px solid var(--line);
@@ -217,26 +217,34 @@
   .opt[aria-pressed="true"]{border-color:var(--bronze);background:rgba(184,149,106,.1);}
   .opt[aria-pressed="true"] .ot{color:var(--bronze);}
   .fields{display:grid;gap:1.1rem;max-width:440px;}
-  .field label{display:block;font-size:.6rem;letter-spacing:.26em;text-transform:uppercase;color:rgba(244,239,234,.5);margin-bottom:.5rem;}
+  .field label{display:block;font-size:.6rem;letter-spacing:.26em;text-transform:uppercase;color:var(--ivory);margin-bottom:.5rem;}
   .field input{
     width:100%;padding:.85rem 1rem;background:rgba(244,239,234,.04);
-    border:1px solid var(--line);color:var(--ivory);font-family:var(--sans);font-size:.95rem;font-weight:300;
-    outline:none;transition:border-color .2s,background .2s;
+    border:1px solid rgba(244,239,234,.26);color:var(--ivory);font-family:var(--sans);font-size:.95rem;font-weight:300;
+    outline:none;transition:border-color .2s,background .2s,box-shadow .2s;
   }
-  .field input:focus{border-color:var(--bronze);background:rgba(184,149,106,.07);}
-  .field input::placeholder{color:rgba(244,239,234,.3);}
-  .hint{font-size:.72rem;color:rgba(244,239,234,.42);margin-top:.55rem;line-height:1.6;}
+  .field input:focus{border-color:var(--bronze);background:rgba(184,149,106,.09);box-shadow:0 0 0 2px rgba(184,149,106,.3);}
+  .field input::placeholder{color:rgba(244,239,234,.58);opacity:1;}
+  .hint{font-size:.72rem;color:rgba(244,239,234,.58);margin-top:.55rem;line-height:1.6;}
   .fnav{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:clamp(1.6rem,3.4vh,2.2rem);}
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:.6rem;
     padding:.85rem 1.6rem;border:1px solid var(--bronze);color:var(--ivory);
-    font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;
+    font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;white-space:nowrap;
     transition:background .25s,color .25s,border-color .25s,opacity .25s;
   }
   .btn:hover:not(:disabled){background:var(--bronze);color:#141110;}
-  .btn:disabled{opacity:.32;cursor:not-allowed;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
   .btn.ghost{border-color:var(--line);color:rgba(244,239,234,.6);}
   .btn.ghost:hover{background:none;border-color:var(--bronze-dim);color:var(--ivory);}
+  .altlink{
+    display:block;width:100%;margin-top:1rem;text-align:center;
+    font-size:.72rem;letter-spacing:.06em;color:rgba(244,239,234,.72);
+    text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--bronze-dim);
+    transition:color .2s,text-decoration-color .2s;
+  }
+  .altlink:hover{color:var(--bronze);text-decoration-color:var(--bronze);}
+  .altlink[hidden]{display:none;}
   .done{display:none;}
   .done.on{display:block;animation:fadeUp .5s ease both;}
   .done .badge{
@@ -278,6 +286,9 @@
     .stage-top{font-size:.52rem;letter-spacing:.24em;}
     .stage-top .mark{letter-spacing:.28em;}
     .opt{padding:.85rem .95rem;}
+    .fnav{gap:.5rem;}
+    .fnav .btn{flex:1 1 0;min-width:0;padding:.85rem .55rem;font-size:.58rem;letter-spacing:.1em;}
+    .altlink{font-size:.68rem;letter-spacing:.03em;}
   }
   @media (prefers-reduced-motion:reduce){
     .slide:first-child .slide-media img{animation:none;}
@@ -294,28 +305,28 @@
 
     <div class="slides" id="slides">
       <div class="slide">
-        <div class="slide-media"><img src="./01-exterior.jpg" alt="La Scogliera — architettura in travertino e piscina a sfioro sul mare" fetchpriority="high" decoding="async"></div>
+        <div class="slide-media" style="transform-origin:72% 52%"><img src="./01-exterior.jpg" alt="La Scogliera — architettura in travertino e piscina a sfioro sul mare" fetchpriority="high" decoding="async"></div>
       </div>
       <div class="slide">
-        <div class="slide-media"><img src="./02-entrance.jpg" alt="L'Arrivo — corte privata con ulivi secolari e portale in rovere e bronzo" decoding="async"></div>
+        <div class="slide-media" style="transform-origin:44% 58%"><img src="./02-entrance.jpg" alt="L'Arrivo — corte privata con ulivi secolari e portale in rovere e bronzo" decoding="async"></div>
       </div>
       <div class="slide">
-        <div class="slide-media"><img src="./03-kitchen.jpg" alt="Convivio — cucina scultorea e sala aperta sulla terrazza al tramonto" decoding="async"></div>
+        <div class="slide-media" style="transform-origin:55% 54%"><img src="./03-kitchen.jpg" alt="Convivio — cucina scultorea e sala aperta sulla terrazza al tramonto" decoding="async"></div>
       </div>
       <div class="slide">
-        <div class="slide-media"><img src="./04-living.jpg" alt="Respiro — salone a doppia altezza con camino in travertino e vista mare" decoding="async"></div>
+        <div class="slide-media" style="transform-origin:50% 48%"><img src="./04-living.jpg" alt="Respiro — salone a doppia altezza con camino in travertino e vista mare" decoding="async"></div>
       </div>
       <div class="slide">
-        <div class="slide-media"><img src="./05-cinema.jpg" alt="Privé — sala cinema acustica e cantina climatizzata nella roccia" decoding="async"></div>
+        <div class="slide-media" style="transform-origin:60% 52%"><img src="./05-cinema.jpg" alt="Privé — sala cinema acustica e cantina climatizzata nella roccia" decoding="async"></div>
       </div>
       <div class="slide">
-        <div class="slide-media"><img src="./06-wellness.jpg" alt="Sorgente — spa privata con vasca idroterapica, hammam e luce calda" decoding="async"></div>
+        <div class="slide-media" style="transform-origin:50% 56%"><img src="./06-wellness.jpg" alt="Sorgente — spa privata con vasca idroterapica, hammam e luce calda" decoding="async"></div>
       </div>
       <div class="slide">
-        <div class="slide-media"><img src="./07-gym.jpg" alt="Equilibrio — spazio fitness e yoga affacciato sull'orizzonte" decoding="async"></div>
+        <div class="slide-media" style="transform-origin:50% 52%"><img src="./07-gym.jpg" alt="Equilibrio — spazio fitness e yoga affacciato sull'orizzonte" decoding="async"></div>
       </div>
       <div class="slide">
-        <div class="slide-media"><img src="./08-pool.jpg" alt="Crepuscolo — terrazza panoramica e piscina a sfioro al calare della sera" decoding="async"></div>
+        <div class="slide-media" style="transform-origin:66% 56%"><img src="./08-pool.jpg" alt="Crepuscolo — terrazza panoramica e piscina a sfioro al calare della sera" decoding="async"></div>
       </div>
     </div>
 
@@ -485,13 +496,13 @@
 <!-- ================= CONVERSIONE ================= -->
 <section class="sect" id="visita">
   <div class="wrap">
-    <p class="eyebrow">Simulazione Visita Privata</p>
+    <p class="eyebrow">Contatti &amp; Visita Privata</p>
     <h2 class="sect-title">Tre passaggi per aprire la villa</h2>
-    <p class="lead" style="margin-bottom:clamp(2rem,5vh,3rem)">Scegli come conoscere Villa Aurelia e quando: la richiesta si compone a schermo, in tempo reale.</p>
+    <p class="lead" style="margin-bottom:clamp(2rem,5vh,3rem)">Pianifica un appuntamento riservato o richiedi il dossier completo direttamente con un consulente.</p>
 
     <div class="form-card">
       <div class="fhead">
-        <span class="t">Simulazione Visita Privata</span>
+        <span class="t">Contatti &amp; Visita Privata</span>
         <span class="c" id="fStep">01 / 03</span>
       </div>
       <div class="track" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
@@ -553,23 +564,26 @@
         </div>
 
         <div class="fnav">
-          <button type="button" class="btn ghost" id="fBack">Indietro</button>
+          <button type="button" class="btn ghost" id="fBack">INDIETRO</button>
           <button type="button" class="btn" id="fNext" disabled>Continua</button>
         </div>
+        <button type="button" class="altlink" id="fAlt" hidden>Oppure registra la richiesta qui</button>
       </form>
 
       <div class="done" id="fDone" aria-live="polite">
-        <span class="badge">Conferma immediata</span>
-        <h3>Richiesta composta. Villa Aurelia è pronta ad accoglierti.</h3>
-        <p>Questa è una simulazione a schermo: nessun dato è stato inviato e nessuna prenotazione è stata registrata.</p>
+        <span class="badge">WhatsApp</span>
+        <h3>Ultimo passaggio su WhatsApp.</h3>
+        <p>Richiesta pronta. Il messaggio con le tue preferenze è stato preparato per l'invio diretto su WhatsApp.</p>
         <div class="recap">
-          <div><span>Riferimento</span><span id="rRef">—</span></div>
           <div><span>Modalità</span><span id="rModo">—</span></div>
           <div><span>Fascia oraria</span><span id="rFascia">—</span></div>
           <div><span>Nome</span><span id="rNome">—</span></div>
           <div><span>Contatto</span><span id="rContatto">—</span></div>
         </div>
-        <button type="button" class="btn ghost" id="fReset">Nuova simulazione</button>
+        <div class="fnav">
+          <button type="button" class="btn" id="fReopen">Riapri WhatsApp</button>
+          <button type="button" class="btn ghost" id="fReset">Nuova richiesta</button>
+        </div>
       </div>
     </div>
   </div>
@@ -588,6 +602,10 @@
 <script>
 (function () {
   'use strict';
+
+  /* Numero WhatsApp della villa (formato internazionale, senza "+").
+     Sostituire con il numero reale: es. "393331234567". */
+  var WHATSAPP_PHONE = "390000000000";
 
   var clamp01 = function (v) { return v < 0 ? 0 : (v > 1 ? 1 : v); };
 
@@ -618,6 +636,13 @@
   var raf = null;
   var last = slides.length - 1;
 
+  /* motore zoom: ogni stanza entra dal suo punto di fuga e si ingrandisce
+     1.00 → 1.24 durante il proprio step; al passaggio successivo resta sopra
+     la nuova immagine, continua a ingrandirsi 1.24 → 1.30 e sfuma a 0. */
+  var ZOOM_IN = 0.24;    /* ampiezza zoom durante lo step  */
+  var ZOOM_OUT = 1.30;   /* scala raggiunta dall'uscente    */
+  var FADE = 0.20;       /* durata del passaggio (in step)  */
+
   function update() {
     raf = null;
     var rect = walk.getBoundingClientRect();
@@ -626,22 +651,32 @@
     var p = total > 0 ? clamp01(-rect.top / total) : 0;
     var sf = p * 8;
 
-    /* ogni immagine entra sopra la precedente (che resta opaca): nessun
-       calo di luminosità nel passaggio, cross-fade breve centrato sullo step */
-    var ops = [], top = 0, i, j;
-    for (i = 0; i < slides.length; i++) {
-      ops[i] = i === 0 ? 1 : clamp01((sf - i + 0.10) / 0.20);
-      if (ops[i] > 0.001) top = i;
-    }
+    /* entrambe le immagini si muovono: l'entrante sale da scale(1.0) sotto,
+       l'uscente scala sopra di lei e sfuma — nessuna sovrapposizione statica */
+    var j;
     for (j = 0; j < slides.length; j++) {
       var st = slides[j];
-      var vis = (j === top) || (j === top - 1);
-      if (vis !== st._vis) { st.style.visibility = vis ? 'visible' : 'hidden'; st._vis = vis; }
-      var u = clamp01((sf - (j - 0.10)) / 1.0);
-      medias[j].style.transform = 'scale(' + (1 + 0.13 * u).toFixed(4) + ')';
-      st.style.opacity = ops[j].toFixed(3);
-      var hot = (j === top) || (j === top - 1 && ops[top] < 0.999);
-      if (hot !== st._near) { st.classList.toggle('on', hot); st._near = hot; }
+      var media = medias[j];
+      var rampIn = (j === 0) ? 0 : (j - FADE / 2);
+      var rampLen = (j === 0) ? (1 - FADE / 2) : 1.0;
+      var started = sf >= rampIn;
+      var u = clamp01((sf - rampIn) / rampLen);
+      var out = (j < last) ? clamp01((sf - (j + 1 - FADE / 2)) / FADE) : 0;
+      var op = started ? 1 - out : 0;
+
+      var vis = op > 0.002;
+      if (vis !== st._vis) {
+        st.style.visibility = vis ? 'visible' : 'hidden';
+        st._vis = vis;
+      }
+      if (vis) {
+        var z = out > 0 ? 2 : 1;
+        if (z !== st._z) { st.style.zIndex = z; st._z = z; }
+        var sc = 1 + ZOOM_IN * u + (ZOOM_OUT - 1 - ZOOM_IN) * out;
+        media.style.transform = 'scale(' + sc.toFixed(4) + ')';
+        st.style.opacity = op.toFixed(3);
+      }
+      if (vis !== st._near) { st.classList.toggle('on', vis); st._near = vis; }
     }
 
     /* hero */
@@ -716,7 +751,7 @@
     });
   });
 
-  /* ---------- MODULO 3 PASSAGGI ---------- */
+  /* ---------- MODULO 3 PASSAGGI + WHATSAPP ---------- */
   var state = { modo: null, fascia: null, nome: '', contatto: '' };
   var step = 0;
   var fpanels = Array.prototype.slice.call(document.querySelectorAll('.fpanel'));
@@ -726,6 +761,7 @@
   var btnNext = document.getElementById('fNext');
   var form = document.getElementById('vform');
   var done = document.getElementById('fDone');
+  var alt = document.getElementById('fAlt');
   var nomeIn = document.getElementById('fNome');
   var contIn = document.getElementById('fContatto');
 
@@ -738,13 +774,28 @@
     return state.nome.trim().length > 1 && (isEmail(state.contatto.trim()) || isPhone(state.contatto.trim()));
   }
 
+  /* messaggio precompilato: valori con encodeURIComponent, righe con %0A */
+  function waUrl() {
+    var text = 'Buongiorno, vorrei richiedere informazioni per Villa Aurelia.' +
+      '%0A- Interesse: ' + encodeURIComponent(state.modo) +
+      '%0A- Fascia oraria: ' + encodeURIComponent(state.fascia) +
+      '%0A- Nome: ' + encodeURIComponent(state.nome.trim()) +
+      '%0A- Recapito: ' + encodeURIComponent(state.contatto.trim());
+    return 'https://wa.me/' + WHATSAPP_PHONE + '?text=' + text;
+  }
+
+  function openWhatsApp() {
+    window.open(waUrl(), '_blank');
+  }
+
   function paint() {
     fpanels.forEach(function (p, i) { p.classList.toggle('on', i === step); });
     fStep.textContent = '0' + (step + 1) + ' / 03';
     track.forEach(function (t, i) { t.classList.toggle('on', i <= step); });
     btnBack.style.visibility = step === 0 ? 'hidden' : 'visible';
-    btnNext.textContent = step === 2 ? 'Conferma la simulazione' : 'Continua';
+    btnNext.textContent = step === 2 ? 'INVIA SU WHATSAPP' : 'Continua';
     btnNext.disabled = !stepValid(step);
+    alt.hidden = step !== 2;
   }
 
   Array.prototype.slice.call(document.querySelectorAll('.opt')).forEach(function (b) {
@@ -760,19 +811,32 @@
   nomeIn.addEventListener('input', function () { state.nome = nomeIn.value; paint(); });
   contIn.addEventListener('input', function () { state.contatto = contIn.value; paint(); });
 
-  btnNext.addEventListener('click', function () {
-    if (!stepValid(step)) return;
-    if (step < 2) { step++; paint(); return; }
-    document.getElementById('rRef').textContent = 'VA-' + String(Math.floor(1000 + Math.random() * 9000));
+  function showDone() {
     document.getElementById('rModo').textContent = state.modo;
     document.getElementById('rFascia').textContent = state.fascia;
     document.getElementById('rNome').textContent = state.nome.trim();
     document.getElementById('rContatto').textContent = state.contatto.trim();
     form.style.display = 'none';
+    alt.hidden = true;
     document.querySelector('.track').style.display = 'none';
-    document.getElementById('fStep').textContent = 'COMPLETATO';
+    fStep.textContent = 'PRONTA';
     done.classList.add('on');
+  }
+
+  btnNext.addEventListener('click', function () {
+    if (!stepValid(step)) return;
+    if (step < 2) { step++; paint(); return; }
+    openWhatsApp();
+    showDone();
   });
+
+  /* link secondario: registra la richiesta senza aprire WhatsApp */
+  alt.addEventListener('click', function () {
+    if (!stepValid(step)) return;
+    showDone();
+  });
+
+  document.getElementById('fReopen').addEventListener('click', openWhatsApp);
 
   btnBack.addEventListener('click', function () { if (step > 0) { step--; paint(); } });
 

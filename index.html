@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VILLA AURELIA — Esperienza Immersiva</title>
+<meta name="description" content="VILLA AURELIA — Architettura sospesa sul Mediterraneo. Esperienza immersiva: 8 ambienti, scheda architettonica e simulazione di visita privata.">
+<meta name="theme-color" content="#0C0B0A">
+<meta property="og:title" content="VILLA AURELIA — Esperienza Immersiva">
+<meta property="og:description" content="Architettura sospesa sul Mediterraneo.">
+<meta property="og:image" content="./01-exterior.jpg">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="./01-exterior.jpg" fetchpriority="high">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap">
+<style>
+  :root{
+    --ink:#0C0B0A;
+    --ink-2:#131110;
+    --ink-3:#1A1715;
+    --ivory:#F4EFEA;
+    --bronze:#B8956A;
+    --bronze-dim:rgba(184,149,106,.45);
+    --line:rgba(244,239,234,.13);
+    --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+    --pad:clamp(1.25rem,5vw,4.5rem);
+  }
+  *,*::before,*::after{box-sizing:border-box;}
+  html{overflow-x:clip;background:var(--ink);-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;background:var(--ink);color:var(--ivory);
+    font-family:var(--sans);font-weight:300;font-size:16px;line-height:1.65;
+    overflow-x:clip;-webkit-font-smoothing:antialiased;
+  }
+  img{display:block;max-width:100%;}
+  h1,h2,h3,h4,p,ul{margin:0;}
+  ul{padding:0;list-style:none;}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;}
+  a{color:inherit;}
+
+  /* ============ WALKTHROUGH ============ */
+  .walk{position:relative;height:800dvh;}
+  .stage{position:sticky;top:0;height:100dvh;overflow:hidden;isolation:isolate;}
+
+  .slide{position:absolute;inset:0;opacity:0;will-change:opacity;}
+  .slide.on{will-change:opacity,transform;}
+  .slide-media{position:absolute;inset:0;transform-origin:center center;will-change:transform;}
+  .slide-media img{
+    width:100%;height:100%;object-fit:cover;object-position:center;
+  }
+  .slide:first-child .slide-media img{animation:introZoom 18s ease-out both;}
+  @keyframes introZoom{from{transform:scale(1.015);}to{transform:scale(1.085);}}
+
+  .scrim{
+    position:absolute;inset:0;pointer-events:none;z-index:2;
+    background:
+      linear-gradient(to top,rgba(12,11,10,.94) 0%,rgba(12,11,10,.78) 16%,rgba(12,11,10,.38) 38%,rgba(12,11,10,.06) 58%,rgba(12,11,10,0) 70%),
+      linear-gradient(to bottom,rgba(12,11,10,.72) 0%,rgba(12,11,10,.18) 12%,rgba(12,11,10,0) 26%);
+  }
+
+  .stage-top{
+    position:absolute;top:2px;left:0;right:0;z-index:6;
+    display:flex;align-items:center;justify-content:space-between;gap:1rem;
+    padding:1.15rem var(--pad) 0;
+    font-size:.6rem;letter-spacing:.32em;text-transform:uppercase;font-weight:400;
+    color:rgba(244,239,234,.72);pointer-events:none;
+  }
+  .stage-top .mark{color:var(--ivory);letter-spacing:.4em;}
+  .stage-top .meta{color:var(--bronze);letter-spacing:.3em;}
+
+  .bar{position:absolute;top:0;left:0;right:0;height:2px;z-index:7;background:rgba(244,239,234,.12);}
+  .bar-fill{position:absolute;inset:0;transform:scaleX(0);transform-origin:left center;background:var(--bronze);will-change:transform;}
+  .ticks{position:absolute;inset:0;display:flex;}
+  .tick{flex:1 1 0;border-right:1px solid rgba(12,11,10,.55);}
+  .tick:last-child{border-right:0;}
+
+  .hero{
+    position:absolute;left:0;right:0;bottom:0;z-index:5;
+    padding:0 var(--pad) clamp(2.4rem,7vh,4.5rem);
+    will-change:opacity,transform;
+  }
+  .hero-eyebrow{
+    font-size:.6rem;letter-spacing:.42em;text-transform:uppercase;color:var(--bronze);
+    margin-bottom:clamp(.9rem,2.2vh,1.5rem);
+  }
+  .hero h1{
+    font-family:var(--serif);font-weight:300;
+    font-size:clamp(2.4rem,8.4vw,6.6rem);
+    line-height:.92;letter-spacing:.055em;text-transform:uppercase;
+    margin:0 0 clamp(.7rem,2vh,1.2rem);
+  }
+  .hero .sub{
+    font-family:var(--serif);font-style:italic;font-weight:300;
+    font-size:clamp(1.05rem,2.6vw,1.85rem);
+    color:rgba(244,239,234,.86);max-width:22ch;line-height:1.3;
+  }
+  .hero .rule{width:56px;height:1px;background:var(--bronze);margin:clamp(1.1rem,2.6vh,1.8rem) 0;}
+  .scroll-hint{
+    display:flex;align-items:center;gap:.85rem;
+    font-size:.58rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(244,239,234,.62);
+  }
+  .scroll-hint .line{position:relative;display:block;width:1px;height:34px;background:rgba(244,239,234,.22);overflow:hidden;}
+  .scroll-hint .line::after{
+    content:"";position:absolute;left:0;top:0;width:1px;height:14px;background:var(--bronze);
+    animation:hintDown 2.4s cubic-bezier(.4,0,.2,1) infinite;
+  }
+  @keyframes hintDown{0%{transform:translateY(-16px);}60%{transform:translateY(34px);}100%{transform:translateY(34px);}}
+
+  .caption{
+    position:absolute;left:0;right:0;bottom:0;z-index:5;pointer-events:none;
+    padding:0 var(--pad) clamp(2.6rem,8vh,5rem);
+    opacity:0;will-change:opacity;
+  }
+  .cap-inner{will-change:transform;}
+  .cap-idx{
+    display:flex;align-items:center;gap:.9rem;
+    font-size:.6rem;letter-spacing:.36em;text-transform:uppercase;color:var(--bronze);
+    margin-bottom:clamp(.7rem,1.8vh,1.1rem);
+  }
+  .cap-idx::after{content:"";width:38px;height:1px;background:var(--bronze-dim);}
+  .cap-title{
+    font-family:var(--serif);font-weight:300;
+    font-size:clamp(2rem,6.4vw,4.2rem);line-height:1;letter-spacing:.02em;
+    margin:0 0 clamp(.6rem,1.6vh,1rem);
+  }
+  .cap-sub{
+    font-size:clamp(.9rem,1.9vw,1.06rem);line-height:1.6;font-weight:300;
+    color:rgba(244,239,234,.84);max-width:34ch;
+  }
+
+  /* ============ SECTIONS ============ */
+  .sect{position:relative;z-index:3;background:var(--ink);padding:clamp(4.5rem,11vh,9rem) 0;}
+  .sect + .sect{border-top:1px solid var(--line);}
+  .wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 var(--pad);}
+  .eyebrow{
+    font-size:.6rem;letter-spacing:.42em;text-transform:uppercase;color:var(--bronze);margin-bottom:1.1rem;
+  }
+  .sect-title{
+    font-family:var(--serif);font-weight:300;
+    font-size:clamp(1.9rem,4.6vw,3.4rem);line-height:1.06;letter-spacing:.01em;
+    max-width:24ch;margin-bottom:1.4rem;
+  }
+  .lead{
+    max-width:56ch;color:rgba(244,239,234,.74);font-size:clamp(.95rem,1.7vw,1.06rem);line-height:1.75;
+  }
+
+  /* scheda */
+  .stats{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);margin:clamp(2.5rem,6vh,4rem) 0;
+  }
+  .stat{background:var(--ink);padding:clamp(1.4rem,3.4vw,2.4rem) clamp(1rem,2.4vw,1.8rem);}
+  .stat .n{font-family:var(--serif);font-weight:300;font-size:clamp(2rem,4.6vw,3.2rem);line-height:1;color:var(--ivory);display:block;}
+  .stat .n em{font-style:normal;font-size:.42em;color:var(--bronze);letter-spacing:.06em;margin-left:.18em;}
+  .stat .l{
+    display:block;margin-top:.85rem;font-size:.6rem;letter-spacing:.26em;text-transform:uppercase;
+    color:rgba(244,239,234,.55);line-height:1.5;
+  }
+  .mats{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.6rem,4vw,3.5rem);margin-top:clamp(1.5rem,3vh,2.4rem);}
+  .mats h3{font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--bronze);margin-bottom:.85rem;font-weight:400;}
+  .mats p{color:rgba(244,239,234,.72);font-size:.95rem;line-height:1.8;}
+
+  /* ambienti */
+  .tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:clamp(2rem,5vh,3rem) 0 clamp(1.6rem,4vh,2.4rem);}
+  .tab{
+    padding:.72rem 1.15rem;border:1px solid var(--line);
+    font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(244,239,234,.6);
+    transition:color .25s,border-color .25s,background .25s;
+  }
+  .tab:hover{color:var(--ivory);border-color:var(--bronze-dim);}
+  .tab[aria-selected="true"]{background:var(--bronze);border-color:var(--bronze);color:#141110;}
+  .panel{display:none;grid-template-columns:1.05fr 1fr;gap:clamp(1.5rem,4vw,3.5rem);align-items:start;}
+  .panel.on{display:grid;animation:fadeUp .5s ease both;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  .panel-media{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .panel-media figure{margin:0;overflow:hidden;background:var(--ink-3);aspect-ratio:3/4;}
+  .panel-media img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1);}
+  .panel-media:hover img{transform:scale(1.04);}
+  .panel-body h3{font-family:var(--serif);font-weight:300;font-size:clamp(1.5rem,3.2vw,2.2rem);line-height:1.1;margin-bottom:.9rem;}
+  .panel-body p{color:rgba(244,239,234,.72);font-size:.95rem;line-height:1.8;margin-bottom:1.5rem;max-width:44ch;}
+  .dots{display:grid;gap:.1rem;}
+  .dots li{
+    display:flex;align-items:baseline;gap:.8rem;padding:.55rem 0;border-bottom:1px solid var(--line);
+    font-size:.82rem;color:rgba(244,239,234,.8);letter-spacing:.02em;
+  }
+  .dots li::before{content:"";flex:0 0 auto;width:5px;height:5px;background:var(--bronze);transform:rotate(45deg);}
+
+  /* form */
+  .form-card{
+    border:1px solid var(--line);background:linear-gradient(180deg,var(--ink-2),var(--ink));
+    padding:clamp(1.4rem,3.6vw,2.6rem);max-width:820px;
+  }
+  .fhead{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:1.1rem;}
+  .fhead .t{font-family:var(--serif);font-size:clamp(1.25rem,2.6vw,1.7rem);font-weight:300;letter-spacing:.01em;}
+  .fhead .c{font-size:.6rem;letter-spacing:.3em;color:var(--bronze);}
+  .track{display:flex;gap:4px;margin-bottom:clamp(1.6rem,3.4vh,2.2rem);}
+  .track i{flex:1;height:2px;background:rgba(244,239,234,.14);transition:background .3s;}
+  .track i.on{background:var(--bronze);}
+  .fpanel{display:none;}
+  .fpanel.on{display:block;animation:fadeUp .4s ease both;}
+  .fpanel .q{font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(244,239,234,.5);margin-bottom:1.1rem;}
+  .opts{display:grid;gap:.55rem;}
+  .opt{
+    display:block;width:100%;text-align:left;padding:1rem 1.15rem;border:1px solid var(--line);
+    transition:border-color .22s,background .22s,color .22s;
+  }
+  .opt:hover{border-color:var(--bronze-dim);background:rgba(184,149,106,.05);}
+  .opt .ot{display:block;font-size:.95rem;letter-spacing:.02em;color:var(--ivory);margin-bottom:.2rem;}
+  .opt .od{display:block;font-size:.78rem;line-height:1.5;color:rgba(244,239,234,.5);}
+  .opt[aria-pressed="true"]{border-color:var(--bronze);background:rgba(184,149,106,.1);}
+  .opt[aria-pressed="true"] .ot{color:var(--bronze);}
+  .fields{display:grid;gap:1.1rem;max-width:440px;}
+  .field label{display:block;font-size:.6rem;letter-spacing:.26em;text-transform:uppercase;color:rgba(244,239,234,.5);margin-bottom:.5rem;}
+  .field input{
+    width:100%;padding:.85rem 1rem;background:rgba(244,239,234,.04);
+    border:1px solid var(--line);color:var(--ivory);font-family:var(--sans);font-size:.95rem;font-weight:300;
+    outline:none;transition:border-color .2s,background .2s;
+  }
+  .field input:focus{border-color:var(--bronze);background:rgba(184,149,106,.07);}
+  .field input::placeholder{color:rgba(244,239,234,.3);}
+  .hint{font-size:.72rem;color:rgba(244,239,234,.42);margin-top:.55rem;line-height:1.6;}
+  .fnav{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:clamp(1.6rem,3.4vh,2.2rem);}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:.6rem;
+    padding:.85rem 1.6rem;border:1px solid var(--bronze);color:var(--ivory);
+    font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;
+    transition:background .25s,color .25s,border-color .25s,opacity .25s;
+  }
+  .btn:hover:not(:disabled){background:var(--bronze);color:#141110;}
+  .btn:disabled{opacity:.32;cursor:not-allowed;}
+  .btn.ghost{border-color:var(--line);color:rgba(244,239,234,.6);}
+  .btn.ghost:hover{background:none;border-color:var(--bronze-dim);color:var(--ivory);}
+  .done{display:none;}
+  .done.on{display:block;animation:fadeUp .5s ease both;}
+  .done .badge{
+    display:inline-flex;align-items:center;gap:.6rem;font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--bronze);border:1px solid var(--bronze-dim);padding:.5rem .9rem;margin-bottom:1.3rem;
+  }
+  .done h3{font-family:var(--serif);font-weight:300;font-size:clamp(1.4rem,3vw,2rem);line-height:1.15;margin-bottom:.8rem;}
+  .done p{color:rgba(244,239,234,.7);font-size:.9rem;line-height:1.7;max-width:46ch;margin-bottom:1.4rem;}
+  .recap{border-top:1px solid var(--line);margin-bottom:1.6rem;}
+  .recap div{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px solid var(--line);font-size:.86rem;}
+  .recap dt,.recap span:first-child{color:rgba(244,239,234,.45);font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;align-self:center;}
+  .recap span:last-child{color:var(--ivory);text-align:right;}
+
+  /* footer */
+  footer{background:var(--ink);border-top:1px solid var(--line);padding:clamp(2.5rem,6vh,4rem) 0 clamp(2rem,4vh,3rem);}
+  .foot{display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem;flex-wrap:wrap;}
+  .foot .fmark{font-family:var(--serif);font-size:clamp(1.1rem,2.4vw,1.5rem);letter-spacing:.28em;text-transform:uppercase;font-weight:300;}
+  .foot .fsub{font-size:.6rem;letter-spacing:.26em;text-transform:uppercase;color:rgba(244,239,234,.4);margin-top:.6rem;}
+  .sig{font-size:.68rem;letter-spacing:.16em;color:rgba(244,239,234,.35);text-align:right;line-height:1.7;}
+
+  @media (max-width:900px){
+    .panel{grid-template-columns:1fr;}
+    .panel-media{aspect-ratio:16/9;}
+    .panel-media figure{aspect-ratio:auto;height:100%;}
+  }
+  @media (max-width:768px){
+    .walk{height:640dvh;}
+    .stats{grid-template-columns:1fr 1fr;}
+    .mats{grid-template-columns:1fr;}
+    .tabs{gap:.4rem;}
+    .tab{padding:.6rem .8rem;font-size:.56rem;letter-spacing:.16em;}
+    .recap div{flex-direction:column;gap:.25rem;align-items:flex-start;}
+    .recap span:last-child{text-align:left;}
+    .fnav .btn{flex:1;padding:.85rem 1rem;}
+    .sig{text-align:left;}
+  }
+  @media (max-width:420px){
+    .hero h1{letter-spacing:.03em;}
+    .stage-top{font-size:.52rem;letter-spacing:.24em;}
+    .stage-top .mark{letter-spacing:.28em;}
+    .opt{padding:.85rem .95rem;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .slide:first-child .slide-media img{animation:none;}
+    .scroll-hint .line::after{animation:none;}
+    .panel.on,.fpanel.on,.done.on{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= WALKTHROUGH ================= -->
+<div class="walk" id="walk">
+  <div class="stage">
+
+    <div class="slides" id="slides">
+      <div class="slide">
+        <div class="slide-media"><img src="./01-exterior.jpg" alt="La Scogliera — architettura in travertino e piscina a sfioro sul mare" fetchpriority="high" decoding="async"></div>
+      </div>
+      <div class="slide">
+        <div class="slide-media"><img src="./02-entrance.jpg" alt="L'Arrivo — corte privata con ulivi secolari e portale in rovere e bronzo" decoding="async"></div>
+      </div>
+      <div class="slide">
+        <div class="slide-media"><img src="./03-kitchen.jpg" alt="Convivio — cucina scultorea e sala aperta sulla terrazza al tramonto" decoding="async"></div>
+      </div>
+      <div class="slide">
+        <div class="slide-media"><img src="./04-living.jpg" alt="Respiro — salone a doppia altezza con camino in travertino e vista mare" decoding="async"></div>
+      </div>
+      <div class="slide">
+        <div class="slide-media"><img src="./05-cinema.jpg" alt="Privé — sala cinema acustica e cantina climatizzata nella roccia" decoding="async"></div>
+      </div>
+      <div class="slide">
+        <div class="slide-media"><img src="./06-wellness.jpg" alt="Sorgente — spa privata con vasca idroterapica, hammam e luce calda" decoding="async"></div>
+      </div>
+      <div class="slide">
+        <div class="slide-media"><img src="./07-gym.jpg" alt="Equilibrio — spazio fitness e yoga affacciato sull'orizzonte" decoding="async"></div>
+      </div>
+      <div class="slide">
+        <div class="slide-media"><img src="./08-pool.jpg" alt="Crepuscolo — terrazza panoramica e piscina a sfioro al calare della sera" decoding="async"></div>
+      </div>
+    </div>
+
+    <div class="scrim"></div>
+
+    <div class="bar" aria-hidden="true">
+      <div class="bar-fill" id="barFill"></div>
+      <div class="ticks">
+        <span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span>
+        <span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span>
+      </div>
+    </div>
+
+    <div class="stage-top">
+      <span class="mark">Villa Aurelia</span>
+      <span class="meta">Esperienza Immersiva</span>
+    </div>
+
+    <div class="hero" id="hero">
+      <p class="hero-eyebrow">Esperienza Immersiva</p>
+      <h1>Villa Aurelia</h1>
+      <p class="sub">Architettura sospesa sul Mediterraneo</p>
+      <div class="rule"></div>
+      <div class="scroll-hint">
+        <span class="line" aria-hidden="true"></span>
+        <span>Scorri per entrare nella proprietà</span>
+      </div>
+    </div>
+
+    <div class="caption" id="caption" aria-live="polite">
+      <div class="cap-inner" id="capInner">
+        <div class="cap-idx" id="capIdx">01 / 08</div>
+        <h2 class="cap-title" id="capTitle">La Scogliera</h2>
+        <p class="cap-sub" id="capSub">Architettura monolitica in travertino e piscina a sfioro sul mare.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= SCHEDA ================= -->
+<section class="sect" id="scheda">
+  <div class="wrap">
+    <p class="eyebrow">La Villa</p>
+    <h2 class="sect-title">Scheda architettonica essenziale</h2>
+    <p class="lead">Un monolite di travertino che scende verso il mare, scavato nella roccia e aperto sull'orizzonte: pochi materiali, nessun rumore, una sola direzione — l'acqua.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="n">920<em>mq</em></span>
+        <span class="l">Superficie interna</span>
+      </div>
+      <div class="stat">
+        <span class="n">4.500<em>mq</em></span>
+        <span class="l">Parco privato</span>
+      </div>
+      <div class="stat">
+        <span class="n">5</span>
+        <span class="l">Suite vista mare</span>
+      </div>
+      <div class="stat">
+        <span class="n">22<em>m</em></span>
+        <span class="l">Piscina a sfioro</span>
+      </div>
+    </div>
+
+    <div class="mats">
+      <div>
+        <h3>Materiali</h3>
+        <p>Travertino chiaro, rovere naturale e bronzo spazzolato. Pietra a vista per i volumi portanti, legno per il comfort, metallo per i dettagli: tre materie che invecchiano bene e non chiedono manutenzione.</p>
+      </div>
+      <div>
+        <h3>Posizionamento</h3>
+        <p>Crinale privato sulla costa mediterranea, accesso carrabile riservato e nessuna visibilità dalla strada. Ogni ambiente principale guarda il mare: la villa non si mostra, si raggiunge.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= AMBIENTI ================= -->
+<section class="sect" id="ambienti">
+  <div class="wrap">
+    <p class="eyebrow">Esploratore Ambienti</p>
+    <h2 class="sect-title">Quattro macro-ambiti, un unico percorso</h2>
+
+    <div class="tabs" role="tablist" aria-label="Esploratore ambienti">
+      <button class="tab" role="tab" aria-selected="true" aria-controls="p0" id="t0" data-tab="0">Esterni &amp; Piscina</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p1" id="t1" data-tab="1">Living &amp; Cucina</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p2" id="t2" data-tab="2">Privé &amp; Spa</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p3" id="t3" data-tab="3">Fitness &amp; Vista</button>
+    </div>
+
+    <div class="panel on" role="tabpanel" id="p0" aria-labelledby="t0">
+      <div class="panel-media">
+        <figure><img src="./01-exterior.jpg" alt="Esterni e piscina a sfioro" loading="lazy" decoding="async"></figure>
+        <figure><img src="./08-pool.jpg" alt="Terrazza panoramica al crepuscolo" loading="lazy" decoding="async"></figure>
+      </div>
+      <div class="panel-body">
+        <h3>Esterni &amp; Piscina</h3>
+        <p>La piscina a sfioro di 22 metri è il bordo della villa: acqua e mare sullo stesso piano. Attorno, terrazze in travertino, ulivi secolari e un giardino mediterraneo che resta verde tutto l'anno.</p>
+        <ul class="dots">
+          <li>Piscina a sfioro 22 m</li>
+          <li>Solarium con lettini e ombrelloni</li>
+          <li>Doccia esterna e spogliatoio</li>
+          <li>Cucina estiva e zona pranzo coperta</li>
+          <li>Parcheggio privato e accesso riservato</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p1" aria-labelledby="t1" hidden>
+      <div class="panel-media">
+        <figure><img src="./04-living.jpg" alt="Salone a doppia altezza con camino in travertino" loading="lazy" decoding="async"></figure>
+        <figure><img src="./03-kitchen.jpg" alt="Cucina scultorea aperta sulla terrazza" loading="lazy" decoding="async"></figure>
+      </div>
+      <div class="panel-body">
+        <h3>Living &amp; Cucina</h3>
+        <p>Il salone a doppia altezza si apre sul mare con una parete vetrata continua; il camino in travertino è il centro della casa. La cucina, scultorea e aperta, guarda la terrazza e la luce del tramonto.</p>
+        <ul class="dots">
+          <li>Salone a doppia altezza con camino</li>
+          <li>Sala da pranzo fino a 12 coperti</li>
+          <li>Cucina attrezzata professionale</li>
+          <li>Dispensa e cantina climatizzata</li>
+          <li>Vista mare continua da ogni ambiente</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <div class="panel-media">
+        <figure><img src="./05-cinema.jpg" alt="Sala cinema acustica" loading="lazy" decoding="async"></figure>
+        <figure><img src="./06-wellness.jpg" alt="Spa privata con vasca idroterapica e hammam" loading="lazy" decoding="async"></figure>
+      </div>
+      <div class="panel-body">
+        <h3>Privé &amp; Spa</h3>
+        <p>Incastonati nella roccia, la sala cinema e la cantina climatizzata appartengono alla parte più riservata della villa. Poco più avanti la spa: vasca idroterapica, hammam e una luce calda che non ha orari.</p>
+        <ul class="dots">
+          <li>Cinema privato insonorizzato</li>
+          <li>Cantina climatizzata nella roccia</li>
+          <li>Vasca idroterapica</li>
+          <li>Hammam e doccia emozionale</li>
+          <li>Area massaggi riservata</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+      <div class="panel-media">
+        <figure><img src="./07-gym.jpg" alt="Spazio fitness e yoga affacciato sull'orizzonte" loading="lazy" decoding="async"></figure>
+        <figure><img src="./01-exterior.jpg" alt="Vista sull'orizzonte dalla villa" loading="lazy" decoding="async"></figure>
+      </div>
+      <div class="panel-body">
+        <h3>Fitness &amp; Vista</h3>
+        <p>Allenarsi qui significa avere l'orizzonte come parete. Lo spazio fitness e la zona yoga sono aperti sul panorama, mentre il percorso nel parco scende fino alla terrazza panoramica sul mare.</p>
+        <ul class="dots">
+          <li>Area fitness attrezzata</li>
+          <li>Zona yoga con vista</li>
+          <li>Terrazza panoramica</li>
+          <li>Percorso nel parco privato</li>
+          <li>Spogliatoio e servizi dedicati</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONVERSIONE ================= -->
+<section class="sect" id="visita">
+  <div class="wrap">
+    <p class="eyebrow">Simulazione Visita Privata</p>
+    <h2 class="sect-title">Tre passaggi per aprire la villa</h2>
+    <p class="lead" style="margin-bottom:clamp(2rem,5vh,3rem)">Scegli come conoscere Villa Aurelia e quando: la richiesta si compone a schermo, in tempo reale.</p>
+
+    <div class="form-card">
+      <div class="fhead">
+        <span class="t">Simulazione Visita Privata</span>
+        <span class="c" id="fStep">01 / 03</span>
+      </div>
+      <div class="track" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+
+      <form id="vform" novalidate>
+        <div class="fpanel on" data-panel="0">
+          <p class="q">Passaggio 1 — Modalità</p>
+          <div class="opts">
+            <button type="button" class="opt" data-key="modo" data-val="Visita Privata in loco" aria-pressed="false">
+              <span class="ot">Visita Privata in loco</span>
+              <span class="od">Appuntamento riservato con accompagnamento completo degli ambienti.</span>
+            </button>
+            <button type="button" class="opt" data-key="modo" data-val="Video-Tour Riservato" aria-pressed="false">
+              <span class="ot">Video-Tour Riservato</span>
+              <span class="od">Collegamento dedicato con vista in diretta su interni, spa e terrazza.</span>
+            </button>
+            <button type="button" class="opt" data-key="modo" data-val="Dossier Tecnico" aria-pressed="false">
+              <span class="ot">Dossier Tecnico</span>
+              <span class="od">Planimetrie, materiali, superfici e dotazioni complete in formato riservato.</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="fpanel" data-panel="1">
+          <p class="q">Passaggio 2 — Fascia oraria preferita</p>
+          <div class="opts">
+            <button type="button" class="opt" data-key="fascia" data-val="Mattina — 10:00 / 12:00" aria-pressed="false">
+              <span class="ot">Mattina — 10:00 / 12:00</span>
+              <span class="od">Luce piena sul mare, ideale per leggere gli spazi esterni.</span>
+            </button>
+            <button type="button" class="opt" data-key="fascia" data-val="Pomeriggio — 15:00 / 18:00" aria-pressed="false">
+              <span class="ot">Pomeriggio — 15:00 / 18:00</span>
+              <span class="od">Gli interni nel momento più caldo della giornata.</span>
+            </button>
+            <button type="button" class="opt" data-key="fascia" data-val="Tramonto — 18:30 / 20:30" aria-pressed="false">
+              <span class="ot">Tramonto — 18:30 / 20:30</span>
+              <span class="od">La villa nella sua ora migliore, con la terrazza accesa.</span>
+            </button>
+            <button type="button" class="opt" data-key="fascia" data-val="Su appuntamento dedicato" aria-pressed="false">
+              <span class="ot">Su appuntamento dedicato</span>
+              <span class="od">Fascia concordata secondo disponibilità, anche in giornata chiusa.</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="fpanel" data-panel="2">
+          <p class="q">Passaggio 3 — Nome e contatto</p>
+          <div class="fields">
+            <div class="field">
+              <label for="fNome">Nome e cognome</label>
+              <input id="fNome" name="nome" type="text" placeholder="Il tuo nome" autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="fContatto">Contatto WhatsApp / Email</label>
+              <input id="fContatto" name="contatto" type="text" placeholder="+39 ... oppure nome@email.it" autocomplete="email">
+              <p class="hint">Indica un numero WhatsApp con prefisso oppure un indirizzo email.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="fnav">
+          <button type="button" class="btn ghost" id="fBack">Indietro</button>
+          <button type="button" class="btn" id="fNext" disabled>Continua</button>
+        </div>
+      </form>
+
+      <div class="done" id="fDone" aria-live="polite">
+        <span class="badge">Conferma immediata</span>
+        <h3>Richiesta composta. Villa Aurelia è pronta ad accoglierti.</h3>
+        <p>Questa è una simulazione a schermo: nessun dato è stato inviato e nessuna prenotazione è stata registrata.</p>
+        <div class="recap">
+          <div><span>Riferimento</span><span id="rRef">—</span></div>
+          <div><span>Modalità</span><span id="rModo">—</span></div>
+          <div><span>Fascia oraria</span><span id="rFascia">—</span></div>
+          <div><span>Nome</span><span id="rNome">—</span></div>
+          <div><span>Contatto</span><span id="rContatto">—</span></div>
+        </div>
+        <button type="button" class="btn ghost" id="fReset">Nuova simulazione</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="fmark">Villa Aurelia</div>
+      <div class="fsub">Architettura sospesa sul Mediterraneo</div>
+    </div>
+    <div class="sig">Esperienza Interattiva su Misura — Demo Concept</div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var clamp01 = function (v) { return v < 0 ? 0 : (v > 1 ? 1 : v); };
+
+  /* ---------- WALKTHROUGH ---------- */
+  var walk = document.getElementById('walk');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var medias = slides.map(function (s) { return s.firstElementChild; });
+  var hero = document.getElementById('hero');
+  var cap = document.getElementById('caption');
+  var capInner = document.getElementById('capInner');
+  var capIdx = document.getElementById('capIdx');
+  var capTitle = document.getElementById('capTitle');
+  var capSub = document.getElementById('capSub');
+  var barFill = document.getElementById('barFill');
+
+  var STEPS = [
+    { n: '01', t: 'La Scogliera', s: 'Architettura monolitica in travertino e piscina a sfioro sul mare.' },
+    { n: '02', t: "L'Arrivo", s: 'Corte privata con ulivi secolari, pietra chiara e portale in rovere e bronzo.' },
+    { n: '03', t: 'Convivio', s: 'Cucina scultorea e sala aperta sulla terrazza al tramonto.' },
+    { n: '04', t: 'Respiro', s: 'Salone a doppia altezza con camino in travertino e vista mare.' },
+    { n: '05', t: 'Privé', s: 'Sala cinema acustica e cantina climatizzata incastonate nella roccia.' },
+    { n: '06', t: 'Sorgente', s: 'Spa privata con vasca idroterapica, hammam e luce calda.' },
+    { n: '07', t: 'Equilibrio', s: "Spazio fitness e yoga affacciato sull'orizzonte." },
+    { n: '08', t: 'Crepuscolo', s: 'Terrazza panoramica e piscina a sfioro al calare della sera.' }
+  ];
+
+  var curIdx = -1;
+  var raf = null;
+  var last = slides.length - 1;
+
+  function update() {
+    raf = null;
+    var rect = walk.getBoundingClientRect();
+    var vh = window.innerHeight;
+    var total = rect.height - vh;
+    var p = total > 0 ? clamp01(-rect.top / total) : 0;
+    var sf = p * 8;
+
+    for (var i = 0; i < slides.length; i++) {
+      var op;
+      if (i === last) {
+        op = sf <= i ? clamp01(1 - (i - sf) / 0.5) : 1;
+      } else {
+        op = clamp01(1 - Math.abs(sf - i) / 0.5);
+      }
+      var u = clamp01(sf - (i - 0.5));
+      medias[i].style.transform = 'scale(' + (1 + 0.13 * u).toFixed(4) + ')';
+      slides[i].style.opacity = op.toFixed(3);
+      var near = op > 0.001;
+      if (near !== slides[i]._near) {
+        slides[i].classList.toggle('on', near);
+        slides[i]._near = near;
+      }
+    }
+
+    /* hero */
+    var h = clamp01(1 - sf / 0.32);
+    hero.style.opacity = h.toFixed(3);
+    hero.style.transform = 'translate3d(0,' + (-26 * (1 - h)).toFixed(2) + 'px,0)';
+    hero.style.pointerEvents = h < 0.05 ? 'none' : 'auto';
+
+    /* caption */
+    var idx = Math.min(last, Math.max(0, Math.floor(sf)));
+    var local = sf - idx;
+    if (idx !== curIdx) {
+      curIdx = idx;
+      capIdx.textContent = STEPS[idx].n + ' / 08';
+      capTitle.textContent = STEPS[idx].t;
+      capSub.textContent = STEPS[idx].s;
+    }
+
+    var inS = idx === 0 ? 0.38 : 0.06;
+    var inE = inS + 0.14;
+    var outS = 0.80, outE = 0.95;
+    var co, ty;
+    if (local < inE) {
+      var t1 = clamp01((local - inS) / (inE - inS));
+      co = t1; ty = (1 - t1) * 26;
+    } else if (local > outS) {
+      var t2 = clamp01((local - outS) / (outE - outS));
+      co = 1 - t2; ty = -20 * t2;
+    } else {
+      co = 1; ty = 0;
+    }
+    cap.style.opacity = co.toFixed(3);
+    capInner.style.transform = 'translate3d(0,' + ty.toFixed(2) + 'px,0)';
+
+    barFill.style.transform = 'scaleX(' + Math.max(p, 0.012).toFixed(4) + ')';
+  }
+
+  function onScroll() { if (raf === null) raf = requestAnimationFrame(update); }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  window.addEventListener('orientationchange', onScroll, { passive: true });
+  update();
+
+  /* ---------- PRELOAD SCAGLIONATO ---------- */
+  var preload = ['02-entrance.jpg', '03-kitchen.jpg', '04-living.jpg', '05-cinema.jpg',
+                 '06-wellness.jpg', '07-gym.jpg', '08-pool.jpg'];
+  var pi = 0;
+  function nextPreload() {
+    if (pi >= preload.length) return;
+    var im = new Image();
+    im.onload = im.onerror = function () { setTimeout(nextPreload, 140); };
+    im.src = './' + preload[pi++];
+  }
+  if ('requestIdleCallback' in window) {
+    setTimeout(function () { requestIdleCallback(nextPreload); }, 500);
+  } else {
+    window.addEventListener('load', function () { setTimeout(nextPreload, 500); });
+  }
+
+  /* ---------- ESPLORATORE AMBIENTI ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var k = +tab.dataset.tab;
+      tabs.forEach(function (t, i) { t.setAttribute('aria-selected', i === k ? 'true' : 'false'); });
+      panels.forEach(function (pn, i) {
+        pn.classList.toggle('on', i === k);
+        if (i === k) { pn.removeAttribute('hidden'); } else { pn.setAttribute('hidden', ''); }
+      });
+    });
+  });
+
+  /* ---------- MODULO 3 PASSAGGI ---------- */
+  var state = { modo: null, fascia: null, nome: '', contatto: '' };
+  var step = 0;
+  var fpanels = Array.prototype.slice.call(document.querySelectorAll('.fpanel'));
+  var fStep = document.getElementById('fStep');
+  var track = Array.prototype.slice.call(document.querySelectorAll('.track i'));
+  var btnBack = document.getElementById('fBack');
+  var btnNext = document.getElementById('fNext');
+  var form = document.getElementById('vform');
+  var done = document.getElementById('fDone');
+  var nomeIn = document.getElementById('fNome');
+  var contIn = document.getElementById('fContatto');
+
+  function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+  function isPhone(v) { return /^\+?[0-9][0-9\s.\-()]{6,}$/.test(v); }
+
+  function stepValid(i) {
+    if (i === 0) return !!state.modo;
+    if (i === 1) return !!state.fascia;
+    return state.nome.trim().length > 1 && (isEmail(state.contatto.trim()) || isPhone(state.contatto.trim()));
+  }
+
+  function paint() {
+    fpanels.forEach(function (p, i) { p.classList.toggle('on', i === step); });
+    fStep.textContent = '0' + (step + 1) + ' / 03';
+    track.forEach(function (t, i) { t.classList.toggle('on', i <= step); });
+    btnBack.style.visibility = step === 0 ? 'hidden' : 'visible';
+    btnNext.textContent = step === 2 ? 'Conferma la simulazione' : 'Continua';
+    btnNext.disabled = !stepValid(step);
+  }
+
+  Array.prototype.slice.call(document.querySelectorAll('.opt')).forEach(function (b) {
+    b.addEventListener('click', function () {
+      var key = b.dataset.key;
+      state[key] = b.dataset.val;
+      Array.prototype.slice.call(document.querySelectorAll('.opt[data-key="' + key + '"]'))
+        .forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      paint();
+    });
+  });
+
+  nomeIn.addEventListener('input', function () { state.nome = nomeIn.value; paint(); });
+  contIn.addEventListener('input', function () { state.contatto = contIn.value; paint(); });
+
+  btnNext.addEventListener('click', function () {
+    if (!stepValid(step)) return;
+    if (step < 2) { step++; paint(); return; }
+    document.getElementById('rRef').textContent = 'VA-' + String(Math.floor(1000 + Math.random() * 9000));
+    document.getElementById('rModo').textContent = state.modo;
+    document.getElementById('rFascia').textContent = state.fascia;
+    document.getElementById('rNome').textContent = state.nome.trim();
+    document.getElementById('rContatto').textContent = state.contatto.trim();
+    form.style.display = 'none';
+    document.querySelector('.track').style.display = 'none';
+    document.getElementById('fStep').textContent = 'COMPLETATO';
+    done.classList.add('on');
+  });
+
+  btnBack.addEventListener('click', function () { if (step > 0) { step--; paint(); } });
+
+  document.getElementById('fReset').addEventListener('click', function () {
+    state = { modo: null, fascia: null, nome: '', contatto: '' };
+    step = 0;
+    nomeIn.value = ''; contIn.value = '';
+    Array.prototype.slice.call(document.querySelectorAll('.opt')).forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+    done.classList.remove('on');
+    form.style.display = '';
+    document.querySelector('.track').style.display = '';
+    paint();
+  });
+
+  paint();
+})();
+</script>
+</body>
+</html>

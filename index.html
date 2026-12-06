@@ -237,26 +237,31 @@
   .btn:disabled{opacity:.45;cursor:not-allowed;}
   .btn.ghost{border-color:var(--line);color:rgba(244,239,234,.6);}
   .btn.ghost:hover{background:none;border-color:var(--bronze-dim);color:var(--ivory);}
-  .altlink{
-    display:block;width:100%;margin-top:1rem;text-align:center;
-    font-size:.72rem;letter-spacing:.06em;color:rgba(244,239,234,.72);
-    text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--bronze-dim);
-    transition:color .2s,text-decoration-color .2s;
+  /* canale diretto: WhatsApp, indipendente dai 3 passaggi */
+  .wadirect{
+    display:flex;align-items:center;justify-content:center;gap:.8rem;
+    width:100%;max-width:820px;padding:1.05rem 1.5rem;margin-bottom:clamp(1.6rem,3.4vh,2.2rem);
+    background:var(--bronze);color:#141110;border:1px solid var(--bronze);
+    font-size:.66rem;font-weight:500;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;
+    transition:background .25s,color .25s,border-color .25s;
   }
-  .altlink:hover{color:var(--bronze);text-decoration-color:var(--bronze);}
-  .altlink[hidden]{display:none;}
-  .done{display:none;}
-  .done.on{display:block;animation:fadeUp .5s ease both;}
-  .done .badge{
-    display:inline-flex;align-items:center;gap:.6rem;font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;
-    color:var(--bronze);border:1px solid var(--bronze-dim);padding:.5rem .9rem;margin-bottom:1.3rem;
+  .wadirect svg{flex:0 0 auto;width:17px;height:17px;}
+  .wadirect:hover{background:transparent;color:var(--bronze);}
+  .wadirect:focus-visible{outline:2px solid var(--ivory);outline-offset:3px;}
+
+  /* toast di conferma invio */
+  .toast{
+    position:fixed;left:50%;bottom:clamp(1rem,4vh,2.2rem);z-index:60;
+    display:flex;align-items:center;gap:.7rem;
+    width:max-content;max-width:min(92vw,460px);padding:.85rem 1.15rem;
+    background:var(--ink);color:var(--ivory);
+    border:1px solid var(--line);border-left:2px solid var(--bronze);
+    font-size:.74rem;letter-spacing:.04em;line-height:1.5;text-align:left;
+    box-shadow:0 18px 40px rgba(0,0,0,.55);
+    opacity:0;pointer-events:none;transform:translate(-50%,12px);
+    transition:opacity .35s ease,transform .35s ease;
   }
-  .done h3{font-family:var(--serif);font-weight:300;font-size:clamp(1.4rem,3vw,2rem);line-height:1.15;margin-bottom:.8rem;}
-  .done p{color:rgba(244,239,234,.7);font-size:.9rem;line-height:1.7;max-width:46ch;margin-bottom:1.4rem;}
-  .recap{border-top:1px solid var(--line);margin-bottom:1.6rem;}
-  .recap div{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px solid var(--line);font-size:.86rem;}
-  .recap dt,.recap span:first-child{color:rgba(244,239,234,.45);font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;align-self:center;}
-  .recap span:last-child{color:var(--ivory);text-align:right;}
+  .toast.on{opacity:1;transform:translate(-50%,0);}
 
   /* footer */
   footer{background:var(--ink);border-top:1px solid var(--line);padding:clamp(2.5rem,6vh,4rem) 0 clamp(2rem,4vh,3rem);}
@@ -276,8 +281,6 @@
     .mats{grid-template-columns:1fr;}
     .tabs{gap:.4rem;}
     .tab{padding:.6rem .8rem;font-size:.56rem;letter-spacing:.16em;}
-    .recap div{flex-direction:column;gap:.25rem;align-items:flex-start;}
-    .recap span:last-child{text-align:left;}
     .fnav .btn{flex:1;padding:.85rem 1rem;}
     .sig{text-align:left;}
   }
@@ -288,12 +291,13 @@
     .opt{padding:.85rem .95rem;}
     .fnav{gap:.5rem;}
     .fnav .btn{flex:1 1 0;min-width:0;padding:.85rem .55rem;font-size:.58rem;letter-spacing:.1em;}
-    .altlink{font-size:.68rem;letter-spacing:.03em;}
+    .wadirect{font-size:.58rem;letter-spacing:.12em;padding:1rem .9rem;gap:.6rem;}
   }
   @media (prefers-reduced-motion:reduce){
     .slide:first-child .slide-media img{animation:none;}
     .scroll-hint .line::after{animation:none;}
-    .panel.on,.fpanel.on,.done.on{animation:none;}
+    .panel.on,.fpanel.on{animation:none;}
+    .toast{transition:none;}
   }
 </style>
 </head>
@@ -498,7 +502,15 @@
   <div class="wrap">
     <p class="eyebrow">Contatti &amp; Visita Privata</p>
     <h2 class="sect-title">Tre passaggi per aprire la villa</h2>
-    <p class="lead" style="margin-bottom:clamp(2rem,5vh,3rem)">Pianifica un appuntamento riservato o richiedi il dossier completo direttamente con un consulente.</p>
+    <p class="lead" style="margin-bottom:clamp(1.6rem,4vh,2.4rem)">Pianifica un appuntamento riservato o richiedi il dossier completo direttamente con un consulente.</p>
+
+    <!-- canale diretto: href allineato a WHATSAPP_PHONE nello script -->
+    <a class="wadirect" id="waDirect"
+       href="https://wa.me/390000000000?text=Buongiorno,%20vorrei%20ricevere%20informazioni%20riservate%20su%20Villa%20Aurelia."
+       target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.49-.9-.8-1.5-1.79-1.68-2.09-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.03 1.01-1.03 2.45s1.05 2.84 1.2 3.04c.15.2 2.07 3.16 5.02 4.43.7.3 1.25.48 1.68.62.7.22 1.34.19 1.85.12.56-.08 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35z"/><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.13c-1.5 0-2.97-.4-4.25-1.16l-.3-.18-3.16.83.84-3.08-.2-.32a8.22 8.22 0 0 1-1.26-4.31c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.26.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.21-8.14 8.21z"/></svg>
+      Contatto diretto su WhatsApp
+    </a>
 
     <div class="form-card">
       <div class="fhead">
@@ -567,25 +579,10 @@
           <button type="button" class="btn ghost" id="fBack">INDIETRO</button>
           <button type="button" class="btn" id="fNext" disabled>Continua</button>
         </div>
-        <button type="button" class="altlink" id="fAlt" hidden>Oppure registra la richiesta qui</button>
       </form>
-
-      <div class="done" id="fDone" aria-live="polite">
-        <span class="badge">WhatsApp</span>
-        <h3>Ultimo passaggio su WhatsApp.</h3>
-        <p>Richiesta pronta. Il messaggio con le tue preferenze è stato preparato per l'invio diretto su WhatsApp.</p>
-        <div class="recap">
-          <div><span>Modalità</span><span id="rModo">—</span></div>
-          <div><span>Fascia oraria</span><span id="rFascia">—</span></div>
-          <div><span>Nome</span><span id="rNome">—</span></div>
-          <div><span>Contatto</span><span id="rContatto">—</span></div>
-        </div>
-        <div class="fnav">
-          <button type="button" class="btn" id="fReopen">Riapri WhatsApp</button>
-          <button type="button" class="btn ghost" id="fReset">Nuova richiesta</button>
-        </div>
-      </div>
     </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">Richiesta inviata. Ti risponderemo a breve.</div>
   </div>
 </section>
 
@@ -605,7 +602,7 @@
 
   /* Numero WhatsApp della villa (formato internazionale, senza "+").
      Sostituire con il numero reale: es. "393331234567". */
-  var WHATSAPP_PHONE = "390000000000";
+  const WHATSAPP_PHONE = "390000000000";
 
   var clamp01 = function (v) { return v < 0 ? 0 : (v > 1 ? 1 : v); };
 
@@ -759,9 +756,8 @@
   var track = Array.prototype.slice.call(document.querySelectorAll('.track i'));
   var btnBack = document.getElementById('fBack');
   var btnNext = document.getElementById('fNext');
-  var form = document.getElementById('vform');
-  var done = document.getElementById('fDone');
-  var alt = document.getElementById('fAlt');
+  var toast = document.getElementById('toast');
+  var waDirect = document.getElementById('waDirect');
   var nomeIn = document.getElementById('fNome');
   var contIn = document.getElementById('fContatto');
 
@@ -793,9 +789,8 @@
     fStep.textContent = '0' + (step + 1) + ' / 03';
     track.forEach(function (t, i) { t.classList.toggle('on', i <= step); });
     btnBack.style.visibility = step === 0 ? 'hidden' : 'visible';
-    btnNext.textContent = step === 2 ? 'INVIA SU WHATSAPP' : 'Continua';
+    btnNext.textContent = step === 2 ? 'INVIA RICHIESTA' : 'Continua';
     btnNext.disabled = !stepValid(step);
-    alt.hidden = step !== 2;
   }
 
   Array.prototype.slice.call(document.querySelectorAll('.opt')).forEach(function (b) {
@@ -811,45 +806,42 @@
   nomeIn.addEventListener('input', function () { state.nome = nomeIn.value; paint(); });
   contIn.addEventListener('input', function () { state.contatto = contIn.value; paint(); });
 
-  function showDone() {
-    document.getElementById('rModo').textContent = state.modo;
-    document.getElementById('rFascia').textContent = state.fascia;
-    document.getElementById('rNome').textContent = state.nome.trim();
-    document.getElementById('rContatto').textContent = state.contatto.trim();
-    form.style.display = 'none';
-    alt.hidden = true;
-    document.querySelector('.track').style.display = 'none';
-    fStep.textContent = 'PRONTA';
-    done.classList.add('on');
+  /* toast di conferma: 2,5s poi dissolvenza */
+  var toastTimer = null;
+  function showToast() {
+    toast.classList.add('on');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toast.classList.remove('on');
+      toastTimer = null;
+    }, 2500);
   }
+
+  /* reset automatico allo Step 1 pulito */
+  function resetForm() {
+    state = { modo: null, fascia: null, nome: '', contatto: '' };
+    step = 0;
+    nomeIn.value = '';
+    contIn.value = '';
+    Array.prototype.slice.call(document.querySelectorAll('.opt')).forEach(function (o) {
+      o.setAttribute('aria-pressed', 'false');
+    });
+    paint();
+  }
+
+  /* canale diretto indipendente: nessuno dei 3 passaggi richiesto */
+  waDirect.href = 'https://wa.me/' + WHATSAPP_PHONE +
+    '?text=Buongiorno,%20vorrei%20ricevere%20informazioni%20riservate%20su%20Villa%20Aurelia.';
 
   btnNext.addEventListener('click', function () {
     if (!stepValid(step)) return;
     if (step < 2) { step++; paint(); return; }
     openWhatsApp();
-    showDone();
+    showToast();
+    resetForm();
   });
-
-  /* link secondario: registra la richiesta senza aprire WhatsApp */
-  alt.addEventListener('click', function () {
-    if (!stepValid(step)) return;
-    showDone();
-  });
-
-  document.getElementById('fReopen').addEventListener('click', openWhatsApp);
 
   btnBack.addEventListener('click', function () { if (step > 0) { step--; paint(); } });
-
-  document.getElementById('fReset').addEventListener('click', function () {
-    state = { modo: null, fascia: null, nome: '', contatto: '' };
-    step = 0;
-    nomeIn.value = ''; contIn.value = '';
-    Array.prototype.slice.call(document.querySelectorAll('.opt')).forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
-    done.classList.remove('on');
-    form.style.display = '';
-    document.querySelector('.track').style.display = '';
-    paint();
-  });
 
   paint();
 })();

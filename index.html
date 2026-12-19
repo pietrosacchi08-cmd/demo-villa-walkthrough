@@ -40,8 +40,8 @@
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;}
   a{color:inherit;}
 
-  /* ============ WALKTHROUGH VIDEO (CHAPTER PLAY, NO LOOP) ============ */
-  .walk{position:relative;height:700dvh;}
+  /* ============ WALKTHROUGH VIDEO (FIXED INTRO + STEPPED CHAPTERS) ============ */
+  .walk{position:relative;height:1150dvh;}
   .stage{position:sticky;top:0;height:100dvh;overflow:hidden;isolation:isolate;background:var(--ink);}
 
   .clip{
@@ -275,7 +275,7 @@
     .panel-media figure{aspect-ratio:auto;height:100%;}
   }
   @media (max-width:768px){
-    .walk{height:580dvh;}
+    .walk{height:950dvh;}
     .stats{grid-template-columns:1fr 1fr;}
     .mats{grid-template-columns:1fr;}
     .tabs{gap:.4rem;}
@@ -598,7 +598,7 @@
   const WHATSAPP_PHONE = "390000000000";
   var clamp01 = function (v) { return v < 0 ? 0 : (v > 1 ? 1 : v); };
 
-  /* ---------- WALKTHROUGH VIDEO (PLAY ONCE PER CHAPTER, NO LOOP) ---------- */
+  /* ---------- WALKTHROUGH VIDEO (FIXED INTRO + STEPPED CHAPTERS) ---------- */
   var walk = document.getElementById('walk');
   var clips = Array.prototype.slice.call(document.querySelectorAll('.clip'));
   var videos = clips.map(function (c) { return c.querySelector('video'); });
@@ -621,14 +621,18 @@
   ];
 
   var totalClips = clips.length;
-  var curIdx = -1;
+  var curIdx = 0;
   var rafId = null;
-  var userHasScrolled = false;
+  var introUnlocked = false;
+  var lastStepTime = 0;
+  var STEP_COOLDOWN_MS = 220;
+  var SCROLL_START_PX = 120;
 
-  /* Blocca il video sull'ultimo frame quando finisce (niente loop) */
+  clips.forEach(function (c, i) { c.classList.toggle('on', i === 0); });
   videos.forEach(function (v) {
     v.loop = false;
     v.preload = 'metadata';
+    v.pause();
     v.addEventListener('ended', function () {
       v.pause();
       if (isFinite(v.duration) && v.duration > 0) {
@@ -646,17 +650,15 @@
     }
   }
 
-  function playChapter(idx) {
-    if (idx === curIdx) return;
+  function activateChapter(idx, shouldPlay) {
+    idx = Math.min(totalClips - 1, Math.max(0, idx));
+    var changed = idx !== curIdx;
     curIdx = idx;
 
     clips.forEach(function (c, i) {
       var active = i === idx;
       c.classList.toggle('on', active);
-      var v = videos[i];
-      if (!active) {
-        v.pause();
-      }
+      if (!active) videos[i].pause();
     });
 
     capIdx.textContent = STEPS[idx].n + ' / 07';
@@ -666,17 +668,18 @@
     var activeVideo = videos[idx];
     preloadNeighbor(idx + 1);
 
-    /* Parte solo dopo che l'utente ha effettivamente scrollato (evita autoplay fantasma al caricamento) */
-    if (!userHasScrolled) {
+    if (!shouldPlay) {
       activeVideo.pause();
       return;
     }
 
-    activeVideo.preload = 'auto';
-    try { activeVideo.currentTime = 0; } catch (e) {}
-    var prom = activeVideo.play();
-    if (prom && typeof prom.catch === 'function') {
-      prom.catch(function () {});
+    if (changed) {
+      activeVideo.preload = 'auto';
+      try { activeVideo.currentTime = 0; } catch (e) {}
+    }
+    if (activeVideo.paused) {
+      var prom = activeVideo.play();
+      if (prom && typeof prom.catch === 'function') prom.catch(function () {});
     }
   }
 
@@ -684,51 +687,62 @@
     rafId = null;
     var rect = walk.getBoundingClientRect();
     var vh = window.innerHeight;
+    var scrolledInWalk = -rect.top;
     var total = rect.height - vh;
-    var p = total > 0 ? clamp01(-rect.top / total) : 0;
-    var sf = p * totalClips;
+    var p = total > 0 ? clamp01(scrolledInWalk / total) : 0;
 
-    var idx = Math.min(totalClips - 1, Math.max(0, Math.floor(sf)));
-    playChapter(idx);
-
-    var h = clamp01(1 - sf / 0.28);
-    hero.style.opacity = h.toFixed(3);
-    hero.style.transform = 'translate3d(0,' + (-26 * (1 - h)).toFixed(2) + 'px,0)';
-    hero.style.pointerEvents = h < 0.05 ? 'none' : 'auto';
-
-    var local = clamp01(sf - idx);
-    var inS = idx === 0 ? 0.25 : 0.06;
-    var inE = inS + 0.14;
-    var outS = idx === totalClips - 1 ? 1.2 : 0.85;
-    var outE = outS + 0.12;
-    var co, ty;
-    if (local < inE) {
-      var t1 = clamp01((local - inS) / (inE - inS));
-      co = t1; ty = (1 - t1) * 20;
-    } else if (local > outS) {
-      var t2 = clamp01((local - outS) / (outE - outS));
-      co = 1 - t2; ty = -14 * t2;
-    } else {
-      co = 1; ty = 0;
+    if (scrolledInWalk < SCROLL_START_PX) {
+      introUnlocked = false;
+      hero.style.opacity = '1';
+      hero.style.transform = 'translate3d(0,0,0)';
+      hero.style.pointerEvents = 'auto';
+      cap.style.opacity = '0';
+      capInner.style.transform = 'translate3d(0,20px,0)';
+      barFill.style.transform = 'scaleX(0.014)';
+      activateChapter(0, false);
+      return;
     }
-    cap.style.opacity = co.toFixed(3);
-    capInner.style.transform = 'translate3d(0,' + ty.toFixed(2) + 'px,0)';
+
+    var wasUnlocked = introUnlocked;
+    introUnlocked = true;
+
+    var introFade = clamp01((scrolledInWalk - SCROLL_START_PX) / Math.max(180, vh * 0.25));
+    hero.style.opacity = (1 - introFade).toFixed(3);
+    hero.style.transform = 'translate3d(0,' + (-26 * introFade).toFixed(2) + 'px,0)';
+    hero.style.pointerEvents = introFade > 0.85 ? 'none' : 'auto';
+
+    var adjTotal = Math.max(1, total - SCROLL_START_PX);
+    var adjP = clamp01((scrolledInWalk - SCROLL_START_PX) / adjTotal);
+    var desiredIdx = Math.min(totalClips - 1, Math.max(0, Math.floor(adjP * totalClips)));
+
+    var now = Date.now();
+    var nextIdx = curIdx;
+    if (desiredIdx !== curIdx && (now - lastStepTime >= STEP_COOLDOWN_MS || !wasUnlocked)) {
+      nextIdx = curIdx + (desiredIdx > curIdx ? 1 : -1);
+      lastStepTime = now;
+      if (nextIdx !== desiredIdx && rafId === null) {
+        rafId = requestAnimationFrame(update);
+      }
+    }
+
+    activateChapter(nextIdx, true);
+
+    var local = clamp01(adjP * totalClips - nextIdx);
+    var capOpacity = !wasUnlocked ? introFade : (local > 0.9 ? clamp01((1 - local) / 0.1) : 1);
+    var capTy = (1 - capOpacity) * 16;
+    cap.style.opacity = capOpacity.toFixed(3);
+    capInner.style.transform = 'translate3d(0,' + capTy.toFixed(2) + 'px,0)';
 
     barFill.style.transform = 'scaleX(' + Math.max(p, 0.014).toFixed(4) + ')';
   }
 
   function onScroll() {
-    userHasScrolled = true;
     if (rafId === null) rafId = requestAnimationFrame(update);
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', function () {
-    if (rafId === null) rafId = requestAnimationFrame(update);
-  }, { passive: true });
-  window.addEventListener('orientationchange', function () {
-    if (rafId === null) rafId = requestAnimationFrame(update);
-  }, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  window.addEventListener('orientationchange', onScroll, { passive: true });
   update();
 
   /* ---------- ESPLORATORE AMBIENTI ---------- */

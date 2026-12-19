@@ -40,13 +40,13 @@
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;}
   a{color:inherit;}
 
-  /* ============ WALKTHROUGH VIDEO ============ */
+  /* ============ WALKTHROUGH VIDEO (CHAPTER PLAY, NO LOOP) ============ */
   .walk{position:relative;height:700dvh;}
   .stage{position:sticky;top:0;height:100dvh;overflow:hidden;isolation:isolate;background:var(--ink);}
 
   .clip{
     position:absolute;inset:0;opacity:0;visibility:hidden;
-    transition:opacity .25s ease;
+    transition:opacity .35s ease;
     will-change:opacity;
   }
   .clip.on{opacity:1;visibility:visible;}
@@ -311,22 +311,22 @@
         <video src="./raphael-video-ca357c0f-8002-4797-a645-19ddc8911065.mp4" muted playsinline preload="auto"></video>
       </div>
       <div class="clip" data-clip="1">
-        <video src="./raphael-video-e5bf58c8-a7f6-4eee-b156-4a2e106afd2d.mp4" muted playsinline preload="auto"></video>
+        <video src="./raphael-video-e5bf58c8-a7f6-4eee-b156-4a2e106afd2d.mp4" muted playsinline preload="metadata"></video>
       </div>
       <div class="clip" data-clip="2">
-        <video src="./raphael-video-a2f4c6fc-c4ff-4db1-bee2-4ed7264519dc.mp4" muted playsinline preload="auto"></video>
+        <video src="./raphael-video-a2f4c6fc-c4ff-4db1-bee2-4ed7264519dc.mp4" muted playsinline preload="metadata"></video>
       </div>
       <div class="clip" data-clip="3">
-        <video src="./raphael-video-9221a973-363a-4bd9-aed2-f00f41c69eb9.mp4" muted playsinline preload="auto"></video>
+        <video src="./raphael-video-9221a973-363a-4bd9-aed2-f00f41c69eb9.mp4" muted playsinline preload="metadata"></video>
       </div>
       <div class="clip" data-clip="4">
-        <video src="./raphael-video-fe852796-b62d-4437-91f1-cc8efda11aa4.mp4" muted playsinline preload="auto"></video>
+        <video src="./raphael-video-fe852796-b62d-4437-91f1-cc8efda11aa4.mp4" muted playsinline preload="metadata"></video>
       </div>
       <div class="clip" data-clip="5">
-        <video src="./raphael-video-d4420ffa-7890-48b5-9fdd-d7cf41562380.mp4" muted playsinline preload="auto"></video>
+        <video src="./raphael-video-d4420ffa-7890-48b5-9fdd-d7cf41562380.mp4" muted playsinline preload="metadata"></video>
       </div>
       <div class="clip" data-clip="6">
-        <video src="./raphael-video-f5aba9b1-421d-4070-9188-5233bc7bfa7b.mp4" muted playsinline preload="auto"></video>
+        <video src="./raphael-video-f5aba9b1-421d-4070-9188-5233bc7bfa7b.mp4" muted playsinline preload="metadata"></video>
       </div>
     </div>
 
@@ -352,7 +352,7 @@
       <div class="rule"></div>
       <div class="scroll-hint">
         <span class="line" aria-hidden="true"></span>
-        <span>Scorri per entrare nella proprietà</span>
+        <span>Scorri per avviare ogni ambiente</span>
       </div>
     </div>
 
@@ -598,7 +598,7 @@
   const WHATSAPP_PHONE = "390000000000";
   var clamp01 = function (v) { return v < 0 ? 0 : (v > 1 ? 1 : v); };
 
-  /* ---------- WALKTHROUGH VIDEO (SCROLL-SCRUBBING) ---------- */
+  /* ---------- WALKTHROUGH VIDEO (PLAY ONCE PER CHAPTER, NO LOOP) ---------- */
   var walk = document.getElementById('walk');
   var clips = Array.prototype.slice.call(document.querySelectorAll('.clip'));
   var videos = clips.map(function (c) { return c.querySelector('video'); });
@@ -622,89 +622,114 @@
 
   var totalClips = clips.length;
   var curIdx = -1;
-  var targetProgress = 0;
-  var currentProgress = 0;
   var rafId = null;
+  var userHasScrolled = false;
 
+  /* Blocca il video sull'ultimo frame quando finisce (niente loop) */
   videos.forEach(function (v) {
-    v.pause();
-    v.addEventListener('loadedmetadata', function () {
+    v.loop = false;
+    v.preload = 'metadata';
+    v.addEventListener('ended', function () {
       v.pause();
-      if (v === videos[0]) v.currentTime = 0;
+      if (isFinite(v.duration) && v.duration > 0) {
+        v.currentTime = Math.max(0, v.duration - 0.04);
+      }
     });
   });
 
-  function readScroll() {
+  function preloadNeighbor(i) {
+    if (i < 0 || i >= totalClips) return;
+    var v = videos[i];
+    if (v.preload !== 'auto') {
+      v.preload = 'auto';
+      v.load();
+    }
+  }
+
+  function playChapter(idx) {
+    if (idx === curIdx) return;
+    curIdx = idx;
+
+    clips.forEach(function (c, i) {
+      var active = i === idx;
+      c.classList.toggle('on', active);
+      var v = videos[i];
+      if (!active) {
+        v.pause();
+      }
+    });
+
+    capIdx.textContent = STEPS[idx].n + ' / 07';
+    capTitle.textContent = STEPS[idx].t;
+    capSub.textContent = STEPS[idx].s;
+
+    var activeVideo = videos[idx];
+    preloadNeighbor(idx + 1);
+
+    /* Parte solo dopo che l'utente ha effettivamente scrollato (evita autoplay fantasma al caricamento) */
+    if (!userHasScrolled) {
+      activeVideo.pause();
+      return;
+    }
+
+    activeVideo.preload = 'auto';
+    try { activeVideo.currentTime = 0; } catch (e) {}
+    var prom = activeVideo.play();
+    if (prom && typeof prom.catch === 'function') {
+      prom.catch(function () {});
+    }
+  }
+
+  function update() {
+    rafId = null;
     var rect = walk.getBoundingClientRect();
     var vh = window.innerHeight;
     var total = rect.height - vh;
-    targetProgress = total > 0 ? clamp01(-rect.top / total) : 0;
-    if (!rafId) rafId = requestAnimationFrame(render);
-  }
+    var p = total > 0 ? clamp01(-rect.top / total) : 0;
+    var sf = p * totalClips;
 
-  function render() {
-    currentProgress += (targetProgress - currentProgress) * 0.18;
-    if (Math.abs(targetProgress - currentProgress) < 0.0005) {
-      currentProgress = targetProgress;
-    }
-
-    var sf = currentProgress * totalClips;
     var idx = Math.min(totalClips - 1, Math.max(0, Math.floor(sf)));
-    var local = clamp01(sf - idx);
+    playChapter(idx);
 
-    if (idx !== curIdx) {
-      curIdx = idx;
-      clips.forEach(function (c, i) {
-        c.classList.toggle('on', i === idx);
-      });
-      capIdx.textContent = STEPS[idx].n + ' / 07';
-      capTitle.textContent = STEPS[idx].t;
-      capSub.textContent = STEPS[idx].s;
-    }
-
-    var activeVideo = videos[idx];
-    if (activeVideo && activeVideo.readyState >= 1 && isFinite(activeVideo.duration) && activeVideo.duration > 0) {
-      var targetTime = Math.min(activeVideo.duration - 0.02, local * activeVideo.duration);
-      if (Math.abs(activeVideo.currentTime - targetTime) > 0.015) {
-        activeVideo.currentTime = targetTime;
-      }
-    }
-
-    var h = clamp01(1 - sf / 0.30);
+    var h = clamp01(1 - sf / 0.28);
     hero.style.opacity = h.toFixed(3);
     hero.style.transform = 'translate3d(0,' + (-26 * (1 - h)).toFixed(2) + 'px,0)';
     hero.style.pointerEvents = h < 0.05 ? 'none' : 'auto';
 
-    var inS = idx === 0 ? 0.32 : 0.08;
+    var local = clamp01(sf - idx);
+    var inS = idx === 0 ? 0.25 : 0.06;
     var inE = inS + 0.14;
-    var outS = idx === totalClips - 1 ? 1.2 : 0.82;
-    var outE = outS + 0.14;
+    var outS = idx === totalClips - 1 ? 1.2 : 0.85;
+    var outE = outS + 0.12;
     var co, ty;
     if (local < inE) {
       var t1 = clamp01((local - inS) / (inE - inS));
-      co = t1; ty = (1 - t1) * 24;
+      co = t1; ty = (1 - t1) * 20;
     } else if (local > outS) {
       var t2 = clamp01((local - outS) / (outE - outS));
-      co = 1 - t2; ty = -18 * t2;
+      co = 1 - t2; ty = -14 * t2;
     } else {
       co = 1; ty = 0;
     }
     cap.style.opacity = co.toFixed(3);
     capInner.style.transform = 'translate3d(0,' + ty.toFixed(2) + 'px,0)';
 
-    barFill.style.transform = 'scaleX(' + Math.max(currentProgress, 0.014).toFixed(4) + ')';
-
-    if (Math.abs(targetProgress - currentProgress) >= 0.0005) {
-      rafId = requestAnimationFrame(render);
-    } else {
-      rafId = null;
-    }
+    barFill.style.transform = 'scaleX(' + Math.max(p, 0.014).toFixed(4) + ')';
   }
 
-  window.addEventListener('scroll', readScroll, { passive: true });
-  window.addEventListener('resize', readScroll, { passive: true });
-  window.addEventListener('orientationchange', readScroll, { passive: true });
-  readScroll();
+  function onScroll() {
+    userHasScrolled = true;
+    if (rafId === null) rafId = requestAnimationFrame(update);
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', function () {
+    if (rafId === null) rafId = requestAnimationFrame(update);
+  }, { passive: true });
+  window.addEventListener('orientationchange', function () {
+    if (rafId === null) rafId = requestAnimationFrame(update);
+  }, { passive: true });
+  update();
 
   /* ---------- ESPLORATORE AMBIENTI ---------- */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));

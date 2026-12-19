@@ -79,24 +79,28 @@
   .tick{flex:1 1 0;border-right:1px solid rgba(12,11,10,.55);}
   .tick:last-child{border-right:0;}
 
-  /* Indicatori cliccabili con pillola scura ad alto contrasto */
+  /* Indicatori cliccabili con pillola scura e anello attivo ad alto contrasto */
   .chapter-dots{
     position:absolute;right:max(.75rem,calc(var(--pad) * .5));top:50%;transform:translateY(-50%);z-index:8;
-    display:flex;flex-direction:column;gap:.72rem;align-items:center;
-    padding:.65rem .45rem;border-radius:999px;
-    background:rgba(12,11,10,.48);
-    border:1px solid rgba(244,239,234,.14);
-    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    display:flex;flex-direction:column;gap:.76rem;align-items:center;
+    padding:.7rem .48rem;border-radius:999px;
+    background:rgba(12,11,10,.58);
+    border:1px solid rgba(244,239,234,.18);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
     opacity:0;pointer-events:none;transition:opacity .35s ease;
   }
   .chapter-dots.on{opacity:1;pointer-events:auto;}
   .cdot{
     width:7px;height:7px;border-radius:50%;
-    border:1px solid rgba(244,239,234,.6);background:transparent;
-    padding:0;transition:transform .25s ease,background .25s ease,border-color .25s ease;
+    border:1px solid rgba(244,239,234,.68);background:transparent;
+    padding:0;transition:transform .25s ease,background .25s ease,border-color .25s ease,box-shadow .25s ease;
   }
   .cdot:hover{border-color:var(--ivory);transform:scale(1.25);}
-  .cdot.on{background:var(--bronze);border-color:var(--bronze);transform:scale(1.35);}
+  .cdot.on{
+    background:var(--ivory);border-color:var(--ivory);
+    box-shadow:0 0 0 2px rgba(184,149,106,.95);
+    transform:scale(1.38);
+  }
 
   .hero{
     position:absolute;left:0;right:0;bottom:0;z-index:5;
@@ -311,7 +315,7 @@
     .tab{padding:.6rem .8rem;font-size:.56rem;letter-spacing:.16em;}
     .fnav .btn{flex:1;padding:.85rem 1rem;}
     .sig{text-align:left;}
-    .chapter-dots{right:.65rem;padding:.55rem .38rem;gap:.6rem;}
+    .chapter-dots{right:.65rem;padding:.58rem .4rem;gap:.65rem;}
   }
   @media (max-width:420px){
     .hero h1{letter-spacing:.03em;}
@@ -376,12 +380,12 @@
     </div>
 
     <nav class="chapter-dots" id="chapterDots" aria-label="Salta agli ambienti">
-      <button type="button" class="cdot on" data-jump="0" aria-label="01 Esterni e Piscina"></button>
-      <button type="button" class="cdot" data-jump="1" aria-label="02 Living"></button>
-      <button type="button" class="cdot" data-jump="2" aria-label="03 Convivio"></button>
-      <button type="button" class="cdot" data-jump="3" aria-label="04 Privé"></button>
-      <button type="button" class="cdot" data-jump="4" aria-label="05 Suite"></button>
-      <button type="button" class="cdot" data-jump="5" aria-label="06 Spa e Fitness"></button>
+      <button type="button" class="cdot on" data-jump="0" aria-label="01 Ingresso e Living"></button>
+      <button type="button" class="cdot" data-jump="1" aria-label="02 Living e Cucina"></button>
+      <button type="button" class="cdot" data-jump="2" aria-label="03 Convivio e Boiserie"></button>
+      <button type="button" class="cdot" data-jump="3" aria-label="04 Privé e Suite"></button>
+      <button type="button" class="cdot" data-jump="4" aria-label="05 Suite e Spa"></button>
+      <button type="button" class="cdot" data-jump="5" aria-label="06 Spa e Deck"></button>
       <button type="button" class="cdot" data-jump="6" aria-label="07 Crepuscolo"></button>
     </nav>
 
@@ -399,8 +403,8 @@
     <div class="caption" id="caption" aria-live="polite">
       <div class="cap-inner" id="capInner">
         <div class="cap-idx" id="capIdx">01 / 07</div>
-        <h2 class="cap-title" id="capTitle">Esterni &amp; Piscina</h2>
-        <p class="cap-sub" id="capSub">Piscina a sfioro sul mare, travertino e apertura verso l’orizzonte.</p>
+        <h2 class="cap-title" id="capTitle">Ingresso &amp; Living</h2>
+        <p class="cap-sub" id="capSub">Vetrata continua sulla roccia e apertura diretta sull’acqua.</p>
       </div>
     </div>
 
@@ -664,13 +668,14 @@
   var capSub = document.getElementById('capSub');
   var barFill = document.getElementById('barFill');
 
+  /* Titoli allineati ai tagli effettivi dei 7 clip .mp4 */
   var STEPS = [
-    { n: '01', t: 'Esterni & Piscina', s: 'Piscina a sfioro sul mare, travertino e apertura verso l’orizzonte.' },
-    { n: '02', t: 'Living', s: 'Spazi interni luminosi con vista sulla roccia e sul mare.' },
-    { n: '03', t: 'Convivio', s: 'Cucina e zona pranzo pensate per ricevere senza barriere.' },
-    { n: '04', t: 'Privé', s: 'Boiserie, atmosfera riservata e continuità materica.' },
-    { n: '05', t: 'Suite', s: 'Camera panoramica e silenzio affacciato sull’acqua.' },
-    { n: '06', t: 'Spa & Fitness', s: 'Benessere in pietra e allenamento con vista mare.' },
+    { n: '01', t: 'Ingresso & Living', s: 'Vetrata continua sulla roccia e apertura diretta sull’acqua.' },
+    { n: '02', t: 'Living & Cucina', s: 'Spazi fluidi tra zona giorno e cucina aperta sul terrazzo.' },
+    { n: '03', t: 'Convivio & Boiserie', s: 'Materiali caldi, continuità materica e zona divani riservata.' },
+    { n: '04', t: 'Privé & Suite', s: 'Atmosfera raccolta che accompagna verso la camera vista mare.' },
+    { n: '05', t: 'Suite & Spa', s: 'Silenzio affacciato sull’acqua e passaggio all’area benessere.' },
+    { n: '06', t: 'Spa & Deck', s: 'Doccia in pietra e uscita sul deck esterno verso l’orizzonte.' },
     { n: '07', t: 'Crepuscolo', s: 'Ritorno all’esterno quando cala la sera sulla piscina.' }
   ];
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VILLA AURELIA — Esperienza Immersiva</title>
-<meta name="description" content="VILLA AURELIA — Architettura sospesa sul Mediterraneo. Esperienza immersiva: 8 ambienti, scheda architettonica e contatti diretti su WhatsApp per la visita privata.">
+<meta name="description" content="VILLA AURELIA — Architettura sospesa sul Mediterraneo. Esperienza immersiva: 7 ambienti, scheda architettonica e contatti diretti su WhatsApp per la visita privata.">
 <meta name="theme-color" content="#0C0B0A">
 <meta property="og:title" content="VILLA AURELIA — Esperienza Immersiva">
 <meta property="og:description" content="Architettura sospesa sul Mediterraneo.">
@@ -34,27 +34,30 @@
     font-family:var(--sans);font-weight:300;font-size:16px;line-height:1.65;
     overflow-x:clip;-webkit-font-smoothing:antialiased;
   }
-  img{display:block;max-width:100%;}
+  img,video{display:block;max-width:100%;}
   h1,h2,h3,h4,p,ul{margin:0;}
   ul{padding:0;list-style:none;}
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;}
   a{color:inherit;}
 
-  /* ============ WALKTHROUGH ============ */
-  .walk{position:relative;height:800dvh;}
-  .stage{position:sticky;top:0;height:100dvh;overflow:hidden;isolation:isolate;}
+  /* ============ WALKTHROUGH VIDEO ============ */
+  .walk{position:relative;height:700dvh;}
+  .stage{position:sticky;top:0;height:100dvh;overflow:hidden;isolation:isolate;background:var(--ink);}
 
-  .slide{position:absolute;inset:0;opacity:0;will-change:opacity;}
-  .slide.on{will-change:opacity,transform;}
-  .slide-media{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform;backface-visibility:hidden;}
-  .slide-media img{
-    width:100%;height:100%;object-fit:cover;object-position:center;
+  .clip{
+    position:absolute;inset:0;opacity:0;visibility:hidden;
+    transition:opacity .45s ease;
+    will-change:opacity;
   }
-  .slide:first-child .slide-media img{animation:introZoom 18s ease-out both;}
-  @keyframes introZoom{from{transform:scale(1.015);}to{transform:scale(1.085);}}
+  .clip.on{opacity:1;visibility:visible;}
+  .clip video{
+    width:100%;height:100%;object-fit:cover;object-position:center;
+    transform:scale(1.03);transition:transform 4.5s ease-out;
+  }
+  .clip.on video{transform:scale(1.09);}
 
   .scrim{
-    position:absolute;inset:0;pointer-events:none;z-index:2;
+    position:absolute;inset:0;pointer-events:none;z-index:4;
     background:
       linear-gradient(to top,rgba(12,11,10,.97) 0%,rgba(12,11,10,.9) 16%,rgba(12,11,10,.62) 34%,rgba(12,11,10,.26) 52%,rgba(12,11,10,.05) 68%,rgba(12,11,10,0) 78%),
       radial-gradient(110% 80% at 0% 100%,rgba(12,11,10,.72) 0%,rgba(12,11,10,.28) 42%,rgba(12,11,10,0) 70%),
@@ -237,7 +240,6 @@
   .btn:disabled{opacity:.45;cursor:not-allowed;}
   .btn.ghost{border-color:var(--line);color:rgba(244,239,234,.6);}
   .btn.ghost:hover{background:none;border-color:var(--bronze-dim);color:var(--ivory);}
-  /* canale diretto: WhatsApp, indipendente dai 3 passaggi */
   .wadirect{
     display:flex;align-items:center;justify-content:center;gap:.8rem;
     width:100%;max-width:820px;padding:1.05rem 1.5rem;margin-bottom:clamp(1.6rem,3.4vh,2.2rem);
@@ -249,7 +251,6 @@
   .wadirect:hover{background:transparent;color:var(--bronze);}
   .wadirect:focus-visible{outline:2px solid var(--ivory);outline-offset:3px;}
 
-  /* toast di conferma invio */
   .toast{
     position:fixed;left:50%;bottom:clamp(1rem,4vh,2.2rem);z-index:60;
     display:flex;align-items:center;gap:.7rem;
@@ -263,7 +264,6 @@
   }
   .toast.on{opacity:1;transform:translate(-50%,0);}
 
-  /* footer */
   footer{background:var(--ink);border-top:1px solid var(--line);padding:clamp(2.5rem,6vh,4rem) 0 clamp(2rem,4vh,3rem);}
   .foot{display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem;flex-wrap:wrap;}
   .foot .fmark{font-family:var(--serif);font-size:clamp(1.1rem,2.4vw,1.5rem);letter-spacing:.28em;text-transform:uppercase;font-weight:300;}
@@ -276,7 +276,7 @@
     .panel-media figure{aspect-ratio:auto;height:100%;}
   }
   @media (max-width:768px){
-    .walk{height:640dvh;}
+    .walk{height:580dvh;}
     .stats{grid-template-columns:1fr 1fr;}
     .mats{grid-template-columns:1fr;}
     .tabs{gap:.4rem;}
@@ -294,7 +294,7 @@
     .wadirect{font-size:.58rem;letter-spacing:.12em;padding:1rem .9rem;gap:.6rem;}
   }
   @media (prefers-reduced-motion:reduce){
-    .slide:first-child .slide-media img{animation:none;}
+    .clip,.clip video{transition:none;transform:none;}
     .scroll-hint .line::after{animation:none;}
     .panel.on,.fpanel.on{animation:none;}
     .toast{transition:none;}
@@ -303,34 +303,31 @@
 </head>
 <body>
 
-<!-- ================= WALKTHROUGH ================= -->
+<!-- ================= WALKTHROUGH VIDEO ================= -->
 <div class="walk" id="walk">
   <div class="stage">
 
-    <div class="slides" id="slides">
-      <div class="slide">
-        <div class="slide-media" style="transform-origin:72% 52%"><img src="./01-exterior.jpg" alt="La Scogliera — architettura in travertino e piscina a sfioro sul mare" fetchpriority="high" decoding="async"></div>
+    <div class="clips" id="clips">
+      <div class="clip on" data-clip="0">
+        <video src="./raphael-video-ca357c0f-8002-4797-a645-19ddc8911065.mp4" autoplay muted loop playsinline preload="auto"></video>
       </div>
-      <div class="slide">
-        <div class="slide-media" style="transform-origin:44% 58%"><img src="./02-entrance.jpg" alt="L'Arrivo — corte privata con ulivi secolari e portale in rovere e bronzo" decoding="async"></div>
+      <div class="clip" data-clip="1">
+        <video src="./raphael-video-e5bf58c8-a7f6-4eee-b156-4a2e106afd2d.mp4" muted loop playsinline preload="metadata"></video>
       </div>
-      <div class="slide">
-        <div class="slide-media" style="transform-origin:55% 54%"><img src="./03-kitchen.jpg" alt="Convivio — cucina scultorea e sala aperta sulla terrazza al tramonto" decoding="async"></div>
+      <div class="clip" data-clip="2">
+        <video src="./raphael-video-a2f4c6fc-c4ff-4db1-bee2-4ed7264519dc.mp4" muted loop playsinline preload="metadata"></video>
       </div>
-      <div class="slide">
-        <div class="slide-media" style="transform-origin:50% 48%"><img src="./04-living.jpg" alt="Respiro — salone a doppia altezza con camino in travertino e vista mare" decoding="async"></div>
+      <div class="clip" data-clip="3">
+        <video src="./raphael-video-9221a973-363a-4bd9-aed2-f00f41c69eb9.mp4" muted loop playsinline preload="metadata"></video>
       </div>
-      <div class="slide">
-        <div class="slide-media" style="transform-origin:60% 52%"><img src="./05-cinema.jpg" alt="Privé — sala cinema acustica e cantina climatizzata nella roccia" decoding="async"></div>
+      <div class="clip" data-clip="4">
+        <video src="./raphael-video-fe852796-b62d-4437-91f1-cc8efda11aa4.mp4" muted loop playsinline preload="metadata"></video>
       </div>
-      <div class="slide">
-        <div class="slide-media" style="transform-origin:50% 56%"><img src="./06-wellness.jpg" alt="Sorgente — spa privata con vasca idroterapica, hammam e luce calda" decoding="async"></div>
+      <div class="clip" data-clip="5">
+        <video src="./raphael-video-d4420ffa-7890-48b5-9fdd-d7cf41562380.mp4" muted loop playsinline preload="metadata"></video>
       </div>
-      <div class="slide">
-        <div class="slide-media" style="transform-origin:50% 52%"><img src="./07-gym.jpg" alt="Equilibrio — spazio fitness e yoga affacciato sull'orizzonte" decoding="async"></div>
-      </div>
-      <div class="slide">
-        <div class="slide-media" style="transform-origin:66% 56%"><img src="./08-pool.jpg" alt="Crepuscolo — terrazza panoramica e piscina a sfioro al calare della sera" decoding="async"></div>
+      <div class="clip" data-clip="6">
+        <video src="./raphael-video-f5aba9b1-421d-4070-9188-5233bc7bfa7b.mp4" muted loop playsinline preload="metadata"></video>
       </div>
     </div>
 
@@ -339,7 +336,7 @@
     <div class="bar" aria-hidden="true">
       <div class="bar-fill" id="barFill"></div>
       <div class="ticks">
-        <span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span>
+        <span class="tick"></span><span class="tick"></span><span class="tick"></span>
         <span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span>
       </div>
     </div>
@@ -362,9 +359,9 @@
 
     <div class="caption" id="caption" aria-live="polite">
       <div class="cap-inner" id="capInner">
-        <div class="cap-idx" id="capIdx">01 / 08</div>
-        <h2 class="cap-title" id="capTitle">La Scogliera</h2>
-        <p class="cap-sub" id="capSub">Architettura monolitica in travertino e piscina a sfioro sul mare.</p>
+        <div class="cap-idx" id="capIdx">01 / 07</div>
+        <h2 class="cap-title" id="capTitle">Esterni &amp; Piscina</h2>
+        <p class="cap-sub" id="capSub">Piscina a sfioro sul mare, travertino e apertura verso l'orizzonte.</p>
       </div>
     </div>
 
@@ -504,7 +501,6 @@
     <h2 class="sect-title">Tre passaggi per aprire la villa</h2>
     <p class="lead" style="margin-bottom:clamp(1.6rem,4vh,2.4rem)">Pianifica un appuntamento riservato o richiedi il dossier completo direttamente con un consulente.</p>
 
-    <!-- canale diretto: href allineato a WHATSAPP_PHONE nello script -->
     <a class="wadirect" id="waDirect"
        href="https://wa.me/390000000000?text=Buongiorno,%20vorrei%20ricevere%20informazioni%20riservate%20su%20Villa%20Aurelia."
        target="_blank" rel="noopener noreferrer">
@@ -600,16 +596,13 @@
 (function () {
   'use strict';
 
-  /* Numero WhatsApp della villa (formato internazionale, senza "+").
-     Sostituire con il numero reale: es. "393331234567". */
   const WHATSAPP_PHONE = "390000000000";
-
   var clamp01 = function (v) { return v < 0 ? 0 : (v > 1 ? 1 : v); };
 
-  /* ---------- WALKTHROUGH ---------- */
+  /* ---------- WALKTHROUGH VIDEO ---------- */
   var walk = document.getElementById('walk');
-  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
-  var medias = slides.map(function (s) { return s.firstElementChild; });
+  var clips = Array.prototype.slice.call(document.querySelectorAll('.clip'));
+  var videos = clips.map(function (c) { return c.querySelector('video'); });
   var hero = document.getElementById('hero');
   var cap = document.getElementById('caption');
   var capInner = document.getElementById('capInner');
@@ -619,26 +612,47 @@
   var barFill = document.getElementById('barFill');
 
   var STEPS = [
-    { n: '01', t: 'La Scogliera', s: 'Architettura monolitica in travertino e piscina a sfioro sul mare.' },
-    { n: '02', t: "L'Arrivo", s: 'Corte privata con ulivi secolari, pietra chiara e portale in rovere e bronzo.' },
-    { n: '03', t: 'Convivio', s: 'Cucina scultorea e sala aperta sulla terrazza al tramonto.' },
-    { n: '04', t: 'Respiro', s: 'Salone a doppia altezza con camino in travertino e vista mare.' },
-    { n: '05', t: 'Privé', s: 'Sala cinema acustica e cantina climatizzata incastonate nella roccia.' },
-    { n: '06', t: 'Sorgente', s: 'Spa privata con vasca idroterapica, hammam e luce calda.' },
-    { n: '07', t: 'Equilibrio', s: "Spazio fitness e yoga affacciato sull'orizzonte." },
-    { n: '08', t: 'Crepuscolo', s: 'Terrazza panoramica e piscina a sfioro al calare della sera.' }
+    { n: '01', t: 'Esterni & Piscina', s: 'Piscina a sfioro sul mare, travertino e apertura verso l’orizzonte.' },
+    { n: '02', t: 'Living', s: 'Spazi interni luminosi con vista sulla roccia e sul mare.' },
+    { n: '03', t: 'Convivio', s: 'Cucina e zona pranzo pensate per ricevere senza barriere.' },
+    { n: '04', t: 'Privé', s: 'Boiserie, atmosfera riservata e continuità materica.' },
+    { n: '05', t: 'Suite', s: 'Camera panoramica e silenzio affacciato sull’acqua.' },
+    { n: '06', t: 'Spa & Fitness', s: 'Benessere in pietra e allenamento con vista mare.' },
+    { n: '07', t: 'Crepuscolo', s: 'Ritorno all’esterno quando cala la sera sulla piscina.' }
   ];
 
+  var totalClips = clips.length;
   var curIdx = -1;
   var raf = null;
-  var last = slides.length - 1;
 
-  /* motore zoom: ogni stanza entra dal suo punto di fuga e si ingrandisce
-     1.00 → 1.24 durante il proprio step; al passaggio successivo resta sopra
-     la nuova immagine, continua a ingrandirsi 1.24 → 1.30 e sfuma a 0. */
-  var ZOOM_IN = 0.24;    /* ampiezza zoom durante lo step  */
-  var ZOOM_OUT = 1.30;   /* scala raggiunta dall'uscente    */
-  var FADE = 0.20;       /* durata del passaggio (in step)  */
+  function primeClip(i) {
+    if (i < 0 || i >= totalClips) return;
+    var v = videos[i];
+    if (v.preload !== 'auto') v.preload = 'auto';
+    if (v.paused) {
+      var p = v.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+    }
+  }
+
+  function setActiveClip(idx) {
+    if (idx === curIdx) return;
+    curIdx = idx;
+    clips.forEach(function (c, i) {
+      var active = i === idx;
+      c.classList.toggle('on', active);
+      var v = videos[i];
+      if (active) {
+        primeClip(i);
+        primeClip((i + 1) % totalClips);
+      } else if (!v.paused && Math.abs(i - idx) > 1) {
+        v.pause();
+      }
+    });
+    capIdx.textContent = STEPS[idx].n + ' / 07';
+    capTitle.textContent = STEPS[idx].t;
+    capSub.textContent = STEPS[idx].s;
+  }
 
   function update() {
     raf = null;
@@ -646,93 +660,42 @@
     var vh = window.innerHeight;
     var total = rect.height - vh;
     var p = total > 0 ? clamp01(-rect.top / total) : 0;
-    var sf = p * 8;
+    var sf = p * totalClips;
 
-    /* entrambe le immagini si muovono: l'entrante sale da scale(1.0) sotto,
-       l'uscente scala sopra di lei e sfuma — nessuna sovrapposizione statica */
-    var j;
-    for (j = 0; j < slides.length; j++) {
-      var st = slides[j];
-      var media = medias[j];
-      var rampIn = (j === 0) ? 0 : (j - FADE / 2);
-      var rampLen = (j === 0) ? (1 - FADE / 2) : 1.0;
-      var started = sf >= rampIn;
-      var u = clamp01((sf - rampIn) / rampLen);
-      var out = (j < last) ? clamp01((sf - (j + 1 - FADE / 2)) / FADE) : 0;
-      var op = started ? 1 - out : 0;
+    var idx = Math.min(totalClips - 1, Math.max(0, Math.floor(sf)));
+    setActiveClip(idx);
 
-      var vis = op > 0.002;
-      if (vis !== st._vis) {
-        st.style.visibility = vis ? 'visible' : 'hidden';
-        st._vis = vis;
-      }
-      if (vis) {
-        var z = out > 0 ? 2 : 1;
-        if (z !== st._z) { st.style.zIndex = z; st._z = z; }
-        var sc = 1 + ZOOM_IN * u + (ZOOM_OUT - 1 - ZOOM_IN) * out;
-        media.style.transform = 'scale(' + sc.toFixed(4) + ')';
-        st.style.opacity = op.toFixed(3);
-      }
-      if (vis !== st._near) { st.classList.toggle('on', vis); st._near = vis; }
-    }
-
-    /* hero */
-    var h = clamp01(1 - sf / 0.30);
+    var h = clamp01(1 - sf / 0.32);
     hero.style.opacity = h.toFixed(3);
     hero.style.transform = 'translate3d(0,' + (-26 * (1 - h)).toFixed(2) + 'px,0)';
     hero.style.pointerEvents = h < 0.05 ? 'none' : 'auto';
 
-    /* caption */
-    var idx = Math.min(last, Math.max(0, Math.floor(sf)));
     var local = sf - idx;
-    if (idx !== curIdx) {
-      curIdx = idx;
-      capIdx.textContent = STEPS[idx].n + ' / 08';
-      capTitle.textContent = STEPS[idx].t;
-      capSub.textContent = STEPS[idx].s;
-    }
-
-    var inS = idx === 0 ? 0.36 : 0.10;
-    var inE = inS + 0.12;
-    var outS = idx === last ? 1.2 : 0.78, outE = outS + 0.12;
+    var inS = idx === 0 ? 0.34 : 0.08;
+    var inE = inS + 0.14;
+    var outS = idx === totalClips - 1 ? 1.2 : 0.80;
+    var outE = outS + 0.14;
     var co, ty;
     if (local < inE) {
       var t1 = clamp01((local - inS) / (inE - inS));
-      co = t1; ty = (1 - t1) * 26;
+      co = t1; ty = (1 - t1) * 24;
     } else if (local > outS) {
       var t2 = clamp01((local - outS) / (outE - outS));
-      co = 1 - t2; ty = -20 * t2;
+      co = 1 - t2; ty = -18 * t2;
     } else {
       co = 1; ty = 0;
     }
     cap.style.opacity = co.toFixed(3);
     capInner.style.transform = 'translate3d(0,' + ty.toFixed(2) + 'px,0)';
 
-    barFill.style.transform = 'scaleX(' + Math.max(p, 0.012).toFixed(4) + ')';
+    barFill.style.transform = 'scaleX(' + Math.max(p, 0.014).toFixed(4) + ')';
   }
 
   function onScroll() { if (raf === null) raf = requestAnimationFrame(update); }
-
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
   window.addEventListener('orientationchange', onScroll, { passive: true });
   update();
-
-  /* ---------- PRELOAD SCAGLIONATO ---------- */
-  var preload = ['02-entrance.jpg', '03-kitchen.jpg', '04-living.jpg', '05-cinema.jpg',
-                 '06-wellness.jpg', '07-gym.jpg', '08-pool.jpg'];
-  var pi = 0;
-  function nextPreload() {
-    if (pi >= preload.length) return;
-    var im = new Image();
-    im.onload = im.onerror = function () { setTimeout(nextPreload, 140); };
-    im.src = './' + preload[pi++];
-  }
-  if ('requestIdleCallback' in window) {
-    setTimeout(function () { requestIdleCallback(nextPreload); }, 500);
-  } else {
-    window.addEventListener('load', function () { setTimeout(nextPreload, 500); });
-  }
 
   /* ---------- ESPLORATORE AMBIENTI ---------- */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
@@ -770,7 +733,6 @@
     return state.nome.trim().length > 1 && (isEmail(state.contatto.trim()) || isPhone(state.contatto.trim()));
   }
 
-  /* messaggio precompilato: valori con encodeURIComponent, righe con %0A */
   function waUrl() {
     var text = 'Buongiorno, vorrei richiedere informazioni per Villa Aurelia.' +
       '%0A- Interesse: ' + encodeURIComponent(state.modo) +
@@ -780,9 +742,7 @@
     return 'https://wa.me/' + WHATSAPP_PHONE + '?text=' + text;
   }
 
-  function openWhatsApp() {
-    window.open(waUrl(), '_blank');
-  }
+  function openWhatsApp() { window.open(waUrl(), '_blank'); }
 
   function paint() {
     fpanels.forEach(function (p, i) { p.classList.toggle('on', i === step); });
@@ -806,7 +766,6 @@
   nomeIn.addEventListener('input', function () { state.nome = nomeIn.value; paint(); });
   contIn.addEventListener('input', function () { state.contatto = contIn.value; paint(); });
 
-  /* toast di conferma: 2,5s poi dissolvenza */
   var toastTimer = null;
   function showToast() {
     toast.classList.add('on');
@@ -817,7 +776,6 @@
     }, 2500);
   }
 
-  /* reset automatico allo Step 1 pulito */
   function resetForm() {
     state = { modo: null, fascia: null, nome: '', contatto: '' };
     step = 0;
@@ -829,7 +787,6 @@
     paint();
   }
 
-  /* canale diretto indipendente: nessuno dei 3 passaggi richiesto */
   waDirect.href = 'https://wa.me/' + WHATSAPP_PHONE +
     '?text=Buongiorno,%20vorrei%20ricevere%20informazioni%20riservate%20su%20Villa%20Aurelia.';
 
@@ -842,7 +799,6 @@
   });
 
   btnBack.addEventListener('click', function () { if (step > 0) { step--; paint(); } });
-
   paint();
 })();
 </script>
